@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Swiftly Auto | From the lot to Marketplace in one click</title>
+<meta name="description" content="Swiftly Auto turns your dealership inventory into ready-to-post Facebook Marketplace listings, in English and French. One click from the lot to Marketplace.">
+<meta property="og:title" content="Swiftly Auto">
+<meta property="og:description" content="From the lot to Marketplace in one click.">
+<meta property="og:image" content="https://swiftlyauto.com/og.jpg">
+<meta property="og:url" content="https://swiftlyauto.com/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="darkreader-lock">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: one pinned cinematic stage; scroll = camera. 7 beats (Mystery → Legacy) on a single scrubbed GSAP timeline.
+   Single night theme by choice: the whole film happens after dark on the lot. */
+:root{
+  --night:#03060D; --navy:#0B1430; --panel:#0E1529; --ink:#EEF2FC; --muted:#93A0BF; --line:#223053;
+  --blue:#1F47E6; --soft:#7D9BFF; --yellow:#FFC21A; --ok:#34C27D;
+  --f-head:"Inter Tight","Inter",system-ui,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--night);color:var(--ink);font:400 16px/1.55 var(--f-body);-webkit-font-smoothing:antialiased}
+html[lang="fr"] .en, html:not([lang="fr"]) .fr{display:none!important}
+a{color:inherit}
+
+/* header floats over the film */
+.top{position:fixed;z-index:40;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;
+  padding:calc(env(safe-area-inset-top,0px) + 16px) max(18px,env(safe-area-inset-right,0px)) 16px max(18px,env(safe-area-inset-left,0px));
+  background:linear-gradient(180deg,rgba(3,6,13,.7),transparent)}
+.top .logo{height:30px;display:block}
+.top .logo svg{height:100%;width:auto;display:block}
+.top .logo svg path[fill="#7D9BFF"]{fill:#fff;fill-opacity:.65}
+.top .sp{flex:1}
+.lang{font:600 12px/1 var(--f-mono);color:#fff;background:transparent;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:9px 11px;cursor:pointer}
+.btn{display:inline-flex;align-items:center;gap:8px;font:600 14px/1 var(--f-head);text-decoration:none;padding:12px 16px;border-radius:12px;border:1px solid transparent;cursor:pointer}
+.btn-y{background:var(--yellow);color:#0B1430}
+.btn-g{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25)}
+.btn:focus-visible,.lang:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
+
+/* ---------- the stage ---------- */
+#exp{position:relative;height:100vh;height:100svh;overflow:hidden;background:var(--night)}
+.layer{position:absolute;inset:0}
+.vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vid[data-missing]{display:none}
+.shade{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%,transparent 40%,rgba(3,6,13,.75) 100%)}
+.grain{position:absolute;inset:-50%;pointer-events:none;opacity:.07;mix-blend-mode:overlay;z-index:30;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+  animation:grain 1s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+
+/* 1 mystery */
+.mystery{background:var(--night);display:grid;place-items:center;z-index:6}
+.dash{width:min(46vw,520px);height:6px;border-radius:6px;transform-origin:0 50%;
+  background:repeating-linear-gradient(90deg,var(--yellow) 0 46px,transparent 46px 78px);filter:drop-shadow(0 0 14px rgba(255,194,26,.6))}
+
+/* 4 phone (scroll-spun) */
+.phone-wrap{display:grid;place-items:center;perspective:1600px;z-index:5;opacity:0;overflow:hidden;
+  background:radial-gradient(55% 75% at 50% 48%,rgba(31,71,230,.42),transparent 70%),radial-gradient(120% 80% at 50% 110%,#0A1A55 0%,transparent 60%),linear-gradient(180deg,#050B22 0%,#03060D 100%)}
+/* beat 4 stage: lit-from-behind halo, slow light ring, floor reflection, drifting bokeh */
+.halo{position:absolute;left:50%;top:50%;width:min(78vh,720px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 0deg,transparent 0 18%,rgba(125,155,255,.55) 25%,transparent 33% 60%,rgba(255,194,26,.35) 68%,transparent 76%);filter:blur(28px);opacity:.75;animation:halo 14s linear infinite}
+.halo::after{content:"";position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle,rgba(31,71,230,.5),transparent 70%);filter:blur(20px)}
+@keyframes halo{to{transform:rotate(360deg)}}
+.floor{position:absolute;left:50%;bottom:4%;width:min(70vw,760px);height:16vh;translate:-50% 0;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(125,155,255,.45),rgba(255,194,26,.12) 55%,transparent 100%);filter:blur(18px)}
+.bokeh{position:absolute;inset:0;pointer-events:none}
+.bokeh i{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(160,185,255,.55),transparent 70%);filter:blur(2px);animation:drift var(--d) ease-in-out infinite alternate}
+.bokeh i:nth-child(3n){background:radial-gradient(circle,rgba(255,206,90,.45),transparent 70%)}
+@keyframes drift{from{transform:translate(0,0)}to{transform:translate(var(--x),var(--y))}}
+@media (prefers-reduced-motion:reduce){.halo,.bokeh i{animation:none}}
+.phone{--t:18px;position:relative;height:min(76vh,660px);aspect-ratio:9/19;transform-style:preserve-3d}
+.slice{position:absolute;inset:0;border-radius:15%/7.2%;background:linear-gradient(90deg,#9AA4BA,#465170 22%,#2A3350 60%,#8C97AE)}
+.face{position:absolute;inset:0;border-radius:15%/7.2%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.front{transform:translateZ(calc(var(--t) / 2 + .5px));background:#05070D;padding:3.6%;box-shadow:0 0 0 2px #8C97AE,0 60px 120px rgba(0,0,0,.6),0 0 90px rgba(31,71,230,.35)}
+.back{transform:rotateY(180deg) translateZ(calc(var(--t) / 2 + .5px));background:linear-gradient(150deg,#1A2648,#0B1430 60%);box-shadow:0 60px 120px rgba(0,0,0,.7),0 0 0 2px #2A3D73;display:grid;place-items:center}
+.back svg{width:34%;height:auto}
+.screen{position:relative;height:100%;border-radius:11%/5.3%;overflow:hidden;background:#F4F6FB;color:#0B1430;display:grid;grid-template-rows:auto auto 1fr}
+.island{position:absolute;top:2%;left:50%;width:30%;height:3.2%;transform:translateX(-50%);background:#0B1430;border-radius:99px}
+.sc-top{padding:14% 7% 3%;display:flex;justify-content:space-between;align-items:flex-end;font:700 clamp(12px,2.2vh,18px)/1 var(--f-head);letter-spacing:-.02em}
+.sc-top span{font:500 clamp(9px,1.3vh,11px)/1 var(--f-body);color:#566180}
+.sc-chips{display:flex;gap:4%;padding:0 7% 4%}
+.sc-chips span{font:600 clamp(8px,1.15vh,10px)/1 var(--f-body);padding:5px 8px;border-radius:99px;background:#E3E8F5}
+.sc-chips span:first-child{background:#0B1430;color:#fff}
+.feed{display:grid;grid-template-columns:1fr 1fr;gap:4% 4%;padding:0 7%;align-content:start}
+.lst{display:grid;gap:3px}
+.lst .ph{aspect-ratio:1/1;border-radius:9px;display:grid;place-items:end center;overflow:hidden}
+.lst .ph svg{width:88%;margin-bottom:12%}
+.lst b{font:700 clamp(10px,1.5vh,13px)/1.1 var(--f-head)}
+.lst small{font:500 clamp(8px,1.15vh,10px)/1.2 var(--f-body);color:#566180;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* real Marketplace "Your listings" screenshots on the phone */
+.screen.fb{display:flex;flex-direction:column;background:#fff}
+.fb-head{display:block;width:100%;flex:none}
+.fb-scroll{position:relative;flex:1;overflow:hidden}
+.fb-body{display:block;width:100%;will-change:transform}
+.fb-nav{position:absolute;left:0;bottom:1.5%;width:100%;display:block}
+.screen.fb .island{z-index:2}
+.screen.fb::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.18),transparent 35%)}
+
+/* 5 warp */
+.warp{z-index:4;opacity:0}
+.warp canvas{width:100%;height:100%;display:block}
+.counter{position:absolute;z-index:8;right:max(24px,5vw);bottom:max(28px,7vh);display:grid;justify-items:end;opacity:0}
+.counter b{font:600 clamp(64px,13vw,190px)/.9 var(--f-head);letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.counter span{font:600 12px/1 var(--f-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--soft)}
+.flash{background:#fff;z-index:20;opacity:0;pointer-events:none}
+
+/* 6 ownership */
+.own{display:grid;place-items:center end;z-index:7;opacity:0;padding:0 4vw 0 16px;overflow:hidden;background:radial-gradient(55% 70% at 66% 50%,rgba(31,71,230,.38),transparent 70%),radial-gradient(120% 80% at 60% 115%,#0A1A55 0%,transparent 60%),linear-gradient(180deg,#050B22 0%,#03060D 100%)}
+.own .halo{left:66%;width:min(90vh,860px);opacity:.55}
+.card.browser{width:min(62vw,1040px);background:#18191A;color:#E4E6EB;border-radius:14px;box-shadow:0 60px 140px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.12),0 0 120px rgba(31,71,230,.35)}
+.browser .c-bar{border-bottom:1px solid rgba(255,255,255,.08);background:#242526;color:#B0B3B8}
+.browser .c-bar i:nth-child(1){background:#FF5F57}.browser .c-bar i:nth-child(2){background:#FEBC2E}.browser .c-bar i:nth-child(3){background:#28C840}
+.browser .url{margin-left:10px;padding:5px 12px;border-radius:999px;background:#18191A;font:500 12px/1 var(--f-body);color:#B0B3B8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.browser .c-bar em{color:var(--soft)}
+.browser video{display:block;width:100%;aspect-ratio:1600/718;object-fit:cover;background:#18191A}
+@media (max-width:760px){.own{place-items:center;padding:0 12px}.card.browser{width:94vw}}
+.own .bgv{opacity:.35}
+.card{position:relative;width:min(440px,100%);background:#FFFFFF;color:#0B1430;border-radius:18px;overflow:hidden;
+  box-shadow:0 50px 120px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.1);clip-path:inset(0 0 100% 0 round 18px)}
+.c-bar{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid #E4E8F2;font:600 13px/1 var(--f-head)}
+.c-bar i{width:9px;height:9px;border-radius:50%;background:#E4E8F2}
+.c-bar em{margin-left:auto;font:600 10px/1 var(--f-mono);font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:#1F47E6}
+.c-body{padding:10px 16px 16px;display:grid}
+.frow{display:grid;grid-template-columns:8em minmax(0,1fr) 1.2em;gap:10px;align-items:center;font-size:14px;padding:7px 0;border-bottom:1px solid #EEF1F7}
+.frow .k{color:#566180}
+.frow .v{font:500 13px/1.3 var(--f-mono);white-space:nowrap;overflow:hidden;min-height:1.3em}
+.frow .c{color:#139A5C;font-weight:700;opacity:0}
+.frow.done .c{opacity:1}
+.pub{margin-top:14px;justify-self:end;font:700 14px/1 var(--f-head);background:#1F47E6;color:#fff;border-radius:10px;padding:12px 18px;transform-origin:50% 50%}
+
+/* 7 legacy */
+.legacy{z-index:3;opacity:0;overflow:hidden}
+.legacy .bg{position:absolute;inset:-6%;background:url("hero-poster.jpg") center/cover;filter:brightness(.38) saturate(1.2) hue-rotate(8deg)}
+.lights{position:absolute;inset:0}
+.lights i{position:absolute;width:var(--s);height:calc(var(--s) * .45);border-radius:50%;opacity:0;
+  background:radial-gradient(closest-side,#FFF6D8,rgba(255,214,120,.55) 45%,transparent 100%);filter:blur(1px)}
+.legacy-glow{position:absolute;inset:0;background:radial-gradient(80% 50% at 50% 100%,rgba(31,71,230,.45),transparent 70%);opacity:0}
+
+/* text lines: masked reveal + light sweep */
+.lines{position:absolute;inset:0;z-index:12;pointer-events:none;display:grid;place-items:center;padding:0 max(18px,6vw)}
+.line{margin:0;grid-area:1/1;text-align:center;max-width:14ch;font:600 clamp(36px,6.6vw,96px)/1 var(--f-head);letter-spacing:-.055em}
+.line.low{align-self:end;margin-bottom:14vh}
+.line.left{justify-self:start;text-align:left;max-width:12ch}
+.mask{display:block;overflow:hidden;padding-bottom:.08em}
+.in{display:block;font:inherit;letter-spacing:inherit;text-wrap:balance;padding-right:.06em;
+  background:linear-gradient(100deg,#fff 0 42%,#FFE08A 50%,#fff 58% 100%);background-size:260% 100%;background-position:100% 0;
+  -webkit-background-clip:text;background-clip:text;color:transparent;transform:translateY(110%);
+  text-shadow:none;filter:drop-shadow(0 4px 30px rgba(0,0,0,.55))}
+.in em{font-style:normal}
+
+/* finale */
+.finale{position:absolute;inset:0;z-index:14;display:grid;place-content:center;justify-items:center;gap:clamp(14px,2.6vh,26px);text-align:center;padding:0 16px;pointer-events:none}
+.lockup{display:flex;align-items:center;gap:clamp(8px,1.2vw,14px);height:clamp(54px,9vw,104px);opacity:0}
+.mark{height:100%;aspect-ratio:1;filter:drop-shadow(0 0 30px rgba(31,71,230,.65))}
+.mark svg,.word svg{display:block;height:100%;width:auto;overflow:visible}
+.word{height:100%;clip-path:inset(0 100% 0 0)}
+.finale h2{margin:0;font:600 clamp(40px,7vw,104px)/1 var(--f-head);letter-spacing:-.06em}
+.finale h2 .mask .in{font-size:inherit}
+.ctas{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;opacity:0}
+.ctas.live{pointer-events:auto}
+
+/* chrome */
+.hint{position:absolute;z-index:16;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translateX(-50%);display:grid;justify-items:center;gap:8px;
+  font:600 11px/1 var(--f-mono);letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+.hint i{width:1px;height:38px;background:linear-gradient(var(--yellow),transparent);animation:hint 1.6s ease-in-out infinite;transform-origin:top}
+@keyframes hint{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+.prog{position:absolute;z-index:16;left:0;right:0;top:0;height:3px;background:rgba(255,255,255,.06)}
+.prog i{display:block;height:100%;width:100%;background:var(--yellow);transform-origin:0 50%;transform:scaleX(0)}
+.chap{position:absolute;z-index:16;left:max(18px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 24px);font:600 11px/1 var(--f-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.chap b{color:var(--yellow);margin-right:8px}
+
+/* after the film */
+.after{padding:80px max(18px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 48px) max(18px,env(safe-area-inset-left,0px));border-top:1px solid var(--line);display:grid;gap:22px;justify-items:center;text-align:center}
+.after p{margin:0;color:var(--muted);max-width:52ch}
+.after small{color:var(--muted);font-size:13px}
+
+@media (prefers-reduced-motion:reduce){.grain,.hint i{animation:none}}
+#lockup{display:none!important}
+.dash-host{height:clamp(54px,9vw,104px);display:flex;justify-content:center;margin-bottom:clamp(26px,4.4vw,52px)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <span class="logo" aria-label="Swiftly Auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 281.81 64.00" role="img" aria-label="Swiftly Auto"><g><rect width="64" height="64" rx="16" fill="#0B1430"/><path d="M7 25h11M4 32h13M8 39h9" stroke="#1F47E6" stroke-width="3.2" stroke-linecap="round" fill="none"/><path d="M27.326116792249355 36.84375 35.85617591656753 36.31640625Q35.693706405330175 38.3671875 36.30521791134871 39.44140625Q37.30292232563324 41.1796875 39.84198482563324 41.1796875Q41.73651607563325 41.1796875 42.950799738836096 40.291015625Q44.165083402038945 39.40234375 44.41417312274601 38.23046875Q44.6508083574177 37.1171875 43.861063147948 36.23828125Q43.071317938478295 35.359375 39.682690252282995 34.578125Q34.140527940405875 33.26953125 32.120875173713934 31.1015625Q30.08169115702199 28.93359375 30.79574835638222 25.57421875Q31.26486733038051 23.3671875 32.96138948756483 21.404296875Q34.657911644749156 19.44140625 37.46498200209342 18.318359375Q40.27205235943768 17.1953125 44.74470860943768 17.1953125Q50.23298985943768 17.1953125 52.68001797087289 19.236328125Q55.1270460823081 21.27734375 54.727380143621275 25.73046875L46.28374900999334 26.21875Q46.362715799159986 24.28515625 45.48507996469028 23.40625Q44.60744413022057 22.52734375 42.73244413022057 22.52734375Q41.18947538022057 22.52734375 40.26915028615913 23.181640625Q39.34882519209769 23.8359375 39.14955341553204 24.7734375Q39.004251078452924 25.45703125 39.53254045878963 26.00390625Q40.03714709378122 26.5703125 42.27710971015328 27.05859375Q47.812195258065756 28.30859375 50.05003793796055 29.587890625Q52.28788061785535 30.8671875 53.02776369437894 32.76171875Q53.76764677090253 34.65625 53.269467329488414 37.0Q52.68410648582683 39.75390625 50.666641039757835 42.078125Q48.64917559368884 44.40234375 45.6594836299641 45.603515625Q42.66979166623937 46.8046875 38.50963541623937 46.8046875Q31.20494791623937 46.8046875 28.990263245936305 43.9921875Q26.775578575633244 41.1796875 27.326116792249355 36.84375Z" fill="#FFFFFF"/></g><path d="M83.40019399238204 28.52734375 91.93025311670021 28.0Q91.76778360546287 30.05078125 92.3792951114814 31.125Q93.37699952576594 32.86328125 95.91606202576594 32.86328125Q97.81059327576594 32.86328125 99.02487693896879 31.974609375Q100.23916060217164 31.0859375 100.4882503228787 29.9140625Q100.7248855575504 28.80078125 99.9351403480807 27.921875Q99.14539513861098 27.04296875 95.75676745241569 26.26171875Q90.21460514053857 24.953125 88.19495237384663 22.78515625Q86.15576835715468 20.6171875 86.86982555651491 17.2578125Q87.3389445305132 15.05078125 89.03546668769752 13.087890625Q90.73198884488184 11.125 93.5390592022261 10.001953125Q96.34612955957037 8.87890625 100.81878580957037 8.87890625Q106.30706705957037 8.87890625 108.75409517100559 10.919921875Q111.20112328244079 12.9609375 110.80145734375397 17.4140625L102.35782621012603 17.90234375Q102.43679299929268 15.96875 101.55915716482298 15.08984375Q100.68152133035326 14.2109375 98.80652133035326 14.2109375Q97.26355258035326 14.2109375 96.34322748629182 14.865234375Q95.42290239223038 15.51953125 95.22363061566473 16.45703125Q95.07832827858562 17.140625 95.60661765892232 17.6875Q96.11122429391392 18.25390625 98.35118691028597 18.7421875Q103.88627245819845 19.9921875 106.12411513809325 21.271484375Q108.36195781798804 22.55078125 109.10184089451164 24.4453125Q109.84172397103522 26.33984375 109.34354452962111 28.68359375Q108.75818368595952 31.4375 106.74071823989053 33.76171875Q104.72325279382153 36.0859375 101.73356083009679 37.287109375Q98.74386886637205 38.48828125 94.58371261637205 38.48828125Q87.27902511637205 38.48828125 85.064340446069 35.67578125Q82.84965577576594 32.86328125 83.40019399238204 28.52734375ZM114.95327967594243 9.3671875H123.35171717594243L122.9789862382911 25.36328125L130.79312342594244 9.3671875H139.17202967594244L140.2055487382911 25.36328125L146.63296717594244 9.3671875H154.99234217594244L142.59765625 38.0H133.92578125L132.73808020354357 19.97265625L123.90625 38.0H115.234375ZM158.25406092594244 9.3671875H167.12124842594244L161.03515625 38.0H152.16796875ZM173.50796717594244 9.3671875H195.38296717594244L194.07524614223038 15.51953125H181.08696489223038L180.02418208388028 20.51953125H191.11793208388028L189.88908946172546 26.30078125H178.79533946172546L176.30859375 38.0H167.421875ZM198.13687342594244 9.3671875H225.03140467594244L223.52856336100984 16.4375H214.50512586100984L209.921875 38.0H201.07421875L205.65746961100984 16.4375H196.63403211100984ZM229.03531092594244 9.3671875H237.88296717594244L233.29556481958747 30.94921875H247.10415856958747L245.60546875 38.0H222.94921875ZM252.82437342594244 9.3671875H262.64859217594244L266.3748519801092 19.03515625L274.21109217594244 9.3671875H283.97671717594244L269.3068306419022 26.0078125L266.7578125 38.0H257.890625L260.4396431419022 26.0078125Z" fill="#FFFFFF"/><path d="M159.28379918410508 56.4638671875H156.00840855910508L155.2312098564616 58.0H152.2922450127116L157.76778356364287 48.6943359375H160.90352575114287L162.4231043877116 58.0H159.4143153252116ZM159.10847964828582 54.45166015625 158.79120670102085 51.1064453125 157.05818667953582 54.45166015625ZM177.2271585636429 48.6943359375H180.0962991886429L178.9170669358622 54.2421875Q178.741666257531 55.0673828125 178.32874942288865 55.800537109375Q177.9158325882463 56.53369140625 177.25005140973167 57.082763671875Q176.58427023121706 57.6318359375 175.93401962791634 57.85400390625Q175.03001643954534 58.1650390625 173.85570003329534 58.1650390625Q173.17650081454534 58.1650390625 172.3937608387278 58.06982421875Q171.61102086291024 57.974609375 171.13151108308898 57.692138671875Q170.65200130326775 57.40966796875 170.31512888859015 56.88916015625Q169.97825647391252 56.36865234375 169.93060094229574 55.81640625Q169.8528924179986 54.927734375 169.9986099046122 54.2421875L171.1778421573929 48.6943359375H174.0469827823929L172.83941657388178 54.37548828125Q172.6775082554222 55.13720703125 173.00855396691367 55.565673828125Q173.33959967840516 55.994140625 174.08862311590516 55.994140625Q174.83129889715516 55.994140625 175.3431422309265 55.572021484375Q175.85498556469787 55.14990234375 176.01959235513178 54.37548828125ZM187.19678746989285 48.6943359375H195.93751012614285L195.44908669878978 50.9921875H192.51646951128978L191.02691298146158 58.0H188.15142470021158L189.64098123003978 50.9921875H186.70836404253978ZM201.73662403656505 53.353515625Q202.22099975595665 51.07470703125 203.76037820338928 49.80517578125Q205.29975665082193 48.53564453125 207.56586993207193 48.53564453125Q209.88911211957193 48.53564453125 210.88082318559435 49.782958984375Q211.8725342516168 51.0302734375 211.394904712161 53.27734375Q211.04815106346007 54.90869140625 210.27712947794672 55.952880859375Q209.50610789243336 56.9970703125 208.3448110027329 57.577880859375Q207.1835141130325 58.15869140625 205.6346859880325 58.15869140625Q204.0604672380325 58.15869140625 203.13556274039337 57.6572265625Q202.21065824275428 57.15576171875 201.8002643153092 56.0703125Q201.3898703878641 54.98486328125 201.73662403656505 53.353515625ZM204.60941384584072 53.3662109375Q204.3098834566905 54.775390625 204.70268920656065 55.39111328125Q205.09549495643083 56.0068359375 205.99686214393083 56.0068359375Q206.92361995643083 56.0068359375 207.55960987521132 55.40380859375Q208.19559979399185 54.80078125 208.527511846834 53.2392578125Q208.8068036961768 51.92529296875 208.40562643607586 51.319091796875Q208.00444917597497 50.712890625 207.09673433222497 50.712890625Q206.22710542597497 50.712890625 205.56937406647012 51.32861328125Q204.9116427069653 51.9443359375 204.60941384584072 53.3662109375Z" fill="#7D9BFF"/></svg></span>
+  <span class="sp"></span>
+  <button class="lang" id="lang" type="button" aria-label="Switch language">FR</button>
+  <a class="btn btn-y" href="https://4238582.github.io/project-mouse/install/SwiftlyAuto-Installer.exe" target="_blank" rel="noopener"><span class="en">Install</span><span class="fr">Installer</span></a>
+</header>
+
+<main>
+<section id="exp" aria-label="Swiftly Auto film">
+  <!-- 1-4 lot film (scrubbed). Optional Higgsfield clips drop in by file name: arrival.mp4, phone-orbit.mp4, warp.mp4, publish.mp4, legacy.mp4 -->
+  <video class="vid" id="v-lot" muted playsinline preload="auto" poster="hero-poster.jpg"><source src="lot-to-live-scrub.mp4" type="video/mp4"></video>
+  <video class="vid" id="v-arrival" muted playsinline preload="auto" loop style="opacity:0"><source src="arrival.mp4" type="video/mp4"></video>
+  <div class="shade"></div>
+
+  <div class="layer legacy" id="legacy">
+    <div class="bg" id="legacy-bg"></div>
+    <video class="vid" id="v-legacy" muted playsinline preload="auto"><source src="legacy.mp4" type="video/mp4"></video>
+    <div class="lights" id="lights"></div>
+    <div class="legacy-glow" id="legacy-glow"></div>
+  </div>
+
+  <div class="layer phone-wrap" id="phone-wrap">
+    <div class="halo" aria-hidden="true"></div>
+    <div class="floor" aria-hidden="true"></div>
+    <div class="bokeh" aria-hidden="true">
+      <i style="left:12%;top:22%;width:90px;height:90px;--d:9s;--x:30px;--y:-20px"></i>
+      <i style="left:78%;top:18%;width:60px;height:60px;--d:11s;--x:-25px;--y:30px"></i>
+      <i style="left:84%;top:66%;width:120px;height:120px;--d:13s;--x:-40px;--y:-15px"></i>
+      <i style="left:22%;top:72%;width:70px;height:70px;--d:10s;--x:35px;--y:-30px"></i>
+      <i style="left:64%;top:84%;width:46px;height:46px;--d:8s;--x:-20px;--y:-25px"></i>
+      <i style="left:38%;top:10%;width:54px;height:54px;--d:12s;--x:25px;--y:20px"></i>
+      <i style="left:6%;top:48%;width:40px;height:40px;--d:9.5s;--x:20px;--y:25px"></i>
+      <i style="left:92%;top:40%;width:36px;height:36px;--d:10.5s;--x:-15px;--y:-20px"></i>
+    </div>
+    <video class="vid" id="v-orbit" muted playsinline preload="auto" style="opacity:.0"><source src="phone-orbit.mp4" type="video/mp4"></video>
+    <div class="phone" id="phone">
+      <div class="face front"><div class="screen fb"><span class="island"></span>
+        <img class="fb-head" src="fb-head.jpg" alt="">
+        <div class="fb-scroll" id="fb-scroll"><img class="fb-body" id="fb-body" src="fb-body.jpg" alt="Real Swiftly Auto listings on Facebook Marketplace"></div>
+        <img class="fb-nav" src="fb-nav.jpg" alt=""></div></div>
+      <div class="face back"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64.00 64.00" role="img" aria-label="Swiftly Auto icon"><rect width="64" height="64" rx="16" fill="#0B1430"/><path d="M7 25h11M4 32h13M8 39h9" stroke="#1F47E6" stroke-width="3.2" stroke-linecap="round" fill="none"/><path d="M27.326116792249355 36.84375 35.85617591656753 36.31640625Q35.693706405330175 38.3671875 36.30521791134871 39.44140625Q37.30292232563324 41.1796875 39.84198482563324 41.1796875Q41.73651607563325 41.1796875 42.950799738836096 40.291015625Q44.165083402038945 39.40234375 44.41417312274601 38.23046875Q44.6508083574177 37.1171875 43.861063147948 36.23828125Q43.071317938478295 35.359375 39.682690252282995 34.578125Q34.140527940405875 33.26953125 32.120875173713934 31.1015625Q30.08169115702199 28.93359375 30.79574835638222 25.57421875Q31.26486733038051 23.3671875 32.96138948756483 21.404296875Q34.657911644749156 19.44140625 37.46498200209342 18.318359375Q40.27205235943768 17.1953125 44.74470860943768 17.1953125Q50.23298985943768 17.1953125 52.68001797087289 19.236328125Q55.1270460823081 21.27734375 54.727380143621275 25.73046875L46.28374900999334 26.21875Q46.362715799159986 24.28515625 45.48507996469028 23.40625Q44.60744413022057 22.52734375 42.73244413022057 22.52734375Q41.18947538022057 22.52734375 40.26915028615913 23.181640625Q39.34882519209769 23.8359375 39.14955341553204 24.7734375Q39.004251078452924 25.45703125 39.53254045878963 26.00390625Q40.03714709378122 26.5703125 42.27710971015328 27.05859375Q47.812195258065756 28.30859375 50.05003793796055 29.587890625Q52.28788061785535 30.8671875 53.02776369437894 32.76171875Q53.76764677090253 34.65625 53.269467329488414 37.0Q52.68410648582683 39.75390625 50.666641039757835 42.078125Q48.64917559368884 44.40234375 45.6594836299641 45.603515625Q42.66979166623937 46.8046875 38.50963541623937 46.8046875Q31.20494791623937 46.8046875 28.990263245936305 43.9921875Q26.775578575633244 41.1796875 27.326116792249355 36.84375Z" fill="#FFFFFF"/></svg></div>
+    </div>
+  </div>
+
+
+  <div class="layer own" id="own">
+    <video class="vid bgv" id="v-publish" muted playsinline preload="auto"><source src="publish.mp4" type="video/mp4"></video>
+    <div class="halo" aria-hidden="true"></div>
+    <div class="card browser" id="card">
+      <div class="c-bar"><i></i><i></i><i></i><span class="url">facebook.com/marketplace/create/vehicle</span><em>Swiftly Auto · <span class="en">filling for you</span><span class="fr">remplit pour vous</span></em></div>
+      <video id="v-autopost" muted playsinline preload="auto" poster="autopost-poster.jpg" aria-label="Swiftly Auto filling a real Facebook Marketplace vehicle listing"><source src="autopost.mp4" type="video/mp4"></video>
+      <div id="rows" hidden></div>
+    </div>
+  </div>
+
+  <div class="layer mystery" id="mystery"><div class="dash" id="dash"></div></div>
+  <div class="layer flash" id="flash"></div>
+
+  <div class="lines" aria-live="off">
+    <p class="line" id="l1"><span class="mask"><span class="in"><span class="en">Every car on your lot is waiting for someone.</span><span class="fr">Chaque auto sur votre terrain attend quelqu'un.</span></span></span></p>
+    <p class="line low" id="l2"><span class="mask"><span class="in"><span class="en">Swiftly sees all of them.</span><span class="fr">Swiftly les voit toutes.</span></span></span></p>
+    <p class="line low" id="l3"><span class="mask"><span class="in"><span class="en">In seconds, every one becomes a listing.</span><span class="fr">En quelques secondes, chacune devient une annonce.</span></span></span></p>
+    <p class="line left" id="l4"><span class="mask"><span class="in"><span class="en">From the lot to Marketplace. One click.</span><span class="fr">Du terrain à Marketplace. Un clic.</span></span></span></p>
+    <p class="line left" id="l6"><span class="mask"><span class="in"><span class="en">You stay in control. Every listing, your call.</span><span class="fr">Vous gardez le contrôle. Chaque annonce, votre décision.</span></span></span></p>
+  </div>
+
+  <div class="finale">
+    <div class="lockup" id="lockup">
+      <div class="mark"><svg viewBox="0 0 64 64" aria-hidden="true">
+        <rect id="m-tile" width="64" height="64" rx="16" fill="#0B1430" stroke="#2A3D73"/>
+        <path class="st" d="M7 25h11" stroke="#1F47E6" stroke-width="3.2" stroke-linecap="round"/>
+        <path class="st" d="M4 32h13" stroke="#1F47E6" stroke-width="3.2" stroke-linecap="round"/>
+        <path class="st" d="M8 39h9" stroke="#1F47E6" stroke-width="3.2" stroke-linecap="round"/>
+        <path id="m-s" d="M27.326116792249355 36.84375 35.85617591656753 36.31640625Q35.693706405330175 38.3671875 36.30521791134871 39.44140625Q37.30292232563324 41.1796875 39.84198482563324 41.1796875Q41.73651607563325 41.1796875 42.950799738836096 40.291015625Q44.165083402038945 39.40234375 44.41417312274601 38.23046875Q44.6508083574177 37.1171875 43.861063147948 36.23828125Q43.071317938478295 35.359375 39.682690252282995 34.578125Q34.140527940405875 33.26953125 32.120875173713934 31.1015625Q30.08169115702199 28.93359375 30.79574835638222 25.57421875Q31.26486733038051 23.3671875 32.96138948756483 21.404296875Q34.657911644749156 19.44140625 37.46498200209342 18.318359375Q40.27205235943768 17.1953125 44.74470860943768 17.1953125Q50.23298985943768 17.1953125 52.68001797087289 19.236328125Q55.1270460823081 21.27734375 54.727380143621275 25.73046875L46.28374900999334 26.21875Q46.362715799159986 24.28515625 45.48507996469028 23.40625Q44.60744413022057 22.52734375 42.73244413022057 22.52734375Q41.18947538022057 22.52734375 40.26915028615913 23.181640625Q39.34882519209769 23.8359375 39.14955341553204 24.7734375Q39.004251078452924 25.45703125 39.53254045878963 26.00390625Q40.03714709378122 26.5703125 42.27710971015328 27.05859375Q47.812195258065756 28.30859375 50.05003793796055 29.587890625Q52.28788061785535 30.8671875 53.02776369437894 32.76171875Q53.76764677090253 34.65625 53.269467329488414 37.0Q52.68410648582683 39.75390625 50.666641039757835 42.078125Q48.64917559368884 44.40234375 45.6594836299641 45.603515625Q42.66979166623937 46.8046875 38.50963541623937 46.8046875Q31.20494791623937 46.8046875 28.990263245936305 43.9921875Q26.775578575633244 41.1796875 27.326116792249355 36.84375Z" fill="#FFFFFF"/></svg></div>
+      <div class="word" id="word"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 237.81 64.00" width="238" height="64" role="img" aria-label="Swiftly Auto"><title>Swiftly Auto</title><g stroke="#7D9BFF" stroke-width="4" stroke-linecap="round"><path d="M4 18h24"/><path d="M10 27h18"/><path d="M6 36h22"/></g><path d="M39.40019399238204 28.52734375 47.93025311670022 28.0Q47.76778360546287 30.05078125 48.379295111481404 31.125Q49.37699952576593 32.86328125 51.91606202576593 32.86328125Q53.81059327576594 32.86328125 55.02487693896879 31.974609375Q56.23916060217164 31.0859375 56.4882503228787 29.9140625Q56.724885557550394 28.80078125 55.935140348080694 27.921875Q55.145395138610986 27.04296875 51.75676745241569 26.26171875Q46.214605140538566 24.953125 44.194952373846625 22.78515625Q42.155768357154685 20.6171875 42.86982555651491 17.2578125Q43.3389445305132 15.05078125 45.03546668769752 13.087890625Q46.73198884488185 11.125 49.53905920222611 10.001953125Q52.34612955957037 8.87890625 56.81878580957037 8.87890625Q62.30706705957037 8.87890625 64.75409517100559 10.919921875Q67.20112328244079 12.9609375 66.80145734375397 17.4140625L58.357826210126035 17.90234375Q58.43679299929268 15.96875 57.55915716482297 15.08984375Q56.68152133035326 14.2109375 54.80652133035326 14.2109375Q53.26355258035326 14.2109375 52.34322748629182 14.865234375Q51.422902392230384 15.51953125 51.22363061566473 16.45703125Q51.078328278585616 17.140625 51.606617658922325 17.6875Q52.111224293913914 18.25390625 54.351186910285975 18.7421875Q59.88627245819845 19.9921875 62.124115138093245 21.271484375Q64.36195781798804 22.55078125 65.10184089451164 24.4453125Q65.84172397103522 26.33984375 65.34354452962111 28.68359375Q64.75818368595952 31.4375 62.740718239890526 33.76171875Q60.72325279382153 36.0859375 57.73356083009679 37.287109375Q54.74386886637206 38.48828125 50.58371261637206 38.48828125Q43.27902511637206 38.48828125 41.064340446069 35.67578125Q38.84965577576593 32.86328125 39.40019399238204 28.52734375ZM70.95327967594243 9.3671875H79.35171717594243L78.9789862382911 25.36328125L86.79312342594244 9.3671875H95.17202967594244L96.2055487382911 25.36328125L102.63296717594244 9.3671875H110.99234217594244L98.59765625 38.0H89.92578125L88.73808020354356 19.97265625L79.90625 38.0H71.234375ZM114.25406092594243 9.3671875H123.12124842594244L117.03515625 38.0H108.16796875ZM129.50796717594244 9.3671875H151.38296717594244L150.07524614223038 15.51953125H137.08696489223038L136.02418208388028 20.51953125H147.11793208388028L145.88908946172546 26.30078125H134.79533946172546L132.30859375 38.0H123.421875ZM154.13687342594244 9.3671875H181.03140467594244L179.52856336100984 16.4375H170.50512586100984L165.921875 38.0H157.07421875L161.65746961100984 16.4375H152.63403211100984ZM185.03531092594244 9.3671875H193.88296717594244L189.29556481958747 30.94921875H203.10415856958747L201.60546875 38.0H178.94921875ZM208.82437342594244 9.3671875H218.64859217594244L222.3748519801092 19.03515625L230.21109217594244 9.3671875H239.97671717594244L225.30683064190222 26.0078125L222.7578125 38.0H213.890625L216.43964314190222 26.0078125Z" fill="#FFFFFF"/><path d="M115.28379918410509 56.4638671875H112.00840855910509L111.23120985646159 58.0H108.29224501271159L113.76778356364288 48.6943359375H116.90352575114288L118.42310438771159 58.0H115.41431532521159ZM115.10847964828584 54.45166015625 114.79120670102085 51.1064453125 113.05818667953584 54.45166015625ZM133.2271585636429 48.6943359375H136.0962991886429L134.9170669358622 54.2421875Q134.741666257531 55.0673828125 134.32874942288865 55.800537109375Q133.9158325882463 56.53369140625 133.25005140973167 57.082763671875Q132.58427023121706 57.6318359375 131.93401962791634 57.85400390625Q131.03001643954534 58.1650390625 129.85570003329534 58.1650390625Q129.17650081454534 58.1650390625 128.3937608387278 58.06982421875Q127.61102086291024 57.974609375 127.13151108308901 57.692138671875Q126.65200130326777 57.40966796875 126.31512888859015 56.88916015625Q125.97825647391254 56.36865234375 125.93060094229574 55.81640625Q125.85289241799859 54.927734375 125.99860990461221 54.2421875L127.17784215739287 48.6943359375H130.0469827823929L128.83941657388178 54.37548828125Q128.6775082554222 55.13720703125 129.00855396691367 55.565673828125Q129.33959967840516 55.994140625 130.08862311590516 55.994140625Q130.83129889715516 55.994140625 131.3431422309265 55.572021484375Q131.85498556469787 55.14990234375 132.01959235513178 54.37548828125ZM143.19678746989285 48.6943359375H151.93751012614285L151.44908669878978 50.9921875H148.51646951128978L147.02691298146158 58.0H144.15142470021158L145.64098123003978 50.9921875H142.70836404253978ZM157.73662403656505 53.353515625Q158.22099975595665 51.07470703125 159.76037820338928 49.80517578125Q161.29975665082193 48.53564453125 163.56586993207193 48.53564453125Q165.88911211957193 48.53564453125 166.88082318559435 49.782958984375Q167.8725342516168 51.0302734375 167.394904712161 53.27734375Q167.04815106346007 54.90869140625 166.27712947794672 55.952880859375Q165.50610789243336 56.9970703125 164.3448110027329 57.577880859375Q163.1835141130325 58.15869140625 161.6346859880325 58.15869140625Q160.0604672380325 58.15869140625 159.13556274039337 57.6572265625Q158.21065824275428 57.15576171875 157.8002643153092 56.0703125Q157.3898703878641 54.98486328125 157.73662403656505 53.353515625ZM160.60941384584072 53.3662109375Q160.3098834566905 54.775390625 160.70268920656065 55.39111328125Q161.09549495643083 56.0068359375 161.99686214393083 56.0068359375Q162.92361995643083 56.0068359375 163.55960987521132 55.40380859375Q164.19559979399185 54.80078125 164.527511846834 53.2392578125Q164.8068036961768 51.92529296875 164.40562643607586 51.319091796875Q164.00444917597497 50.712890625 163.09673433222497 50.712890625Q162.22710542597497 50.712890625 161.56937406647012 51.32861328125Q160.9116427069653 51.9443359375 160.60941384584072 53.3662109375Z" fill="#7D9BFF"/></svg></div>
+    </div>
+    <div id="dash-host" class="dash-host"></div>
+    <h2 id="l7"><span class="mask"><span class="in"><span class="en">Sell the whole lot.</span><span class="fr">Vendez tout le terrain.</span></span></span></h2>
+    <div class="ctas" id="ctas">
+      <a class="btn btn-y" href="https://4238582.github.io/project-mouse/install/SwiftlyAuto-Installer.exe" target="_blank" rel="noopener"><span class="en">Install Swiftly Auto</span><span class="fr">Installer Swiftly Auto</span></a>
+      <a class="btn btn-g" href="https://4238582.github.io/project-mouse/" target="_blank" rel="noopener"><span class="en">Open the app</span><span class="fr">Ouvrir l'application</span></a>
+    </div>
+  </div>
+
+  <div class="grain" aria-hidden="true"></div>
+  <div class="prog" aria-hidden="true"><i id="prog"></i></div>
+  <div class="chap" id="chap" aria-hidden="true"><b>01</b><span>Mystery</span></div>
+  <div class="hint" id="hint" aria-hidden="true"><span class="en">Scroll</span><span class="fr">Défilez</span><i></i></div>
+</section>
+
+<section class="after">
+  <p><span class="en">Swiftly Auto turns your dealership inventory into ready-to-post Marketplace listings, in English and French. You review, you publish.</span><span class="fr">Swiftly Auto transforme l'inventaire de votre concession en annonces Marketplace prêtes à publier, en français et en anglais. Vous vérifiez, vous publiez.</span></p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+    <a class="btn btn-y" href="https://4238582.github.io/project-mouse/install/SwiftlyAuto-Installer.exe" target="_blank" rel="noopener"><span class="en">Install Swiftly Auto</span><span class="fr">Installer Swiftly Auto</span></a>
+    <a class="btn btn-g" href="https://4238582.github.io/project-mouse/" target="_blank" rel="noopener"><span class="en">Open the app</span><span class="fr">Ouvrir l'application</span></a>
+  </div>
+  <small>© 2026 Swiftly Auto · <span class="en">Made in Gatineau, QC · Not affiliated with Meta or Facebook.</span><span class="fr">Fait à Gatineau (Qc) · Non affilié à Meta ou Facebook.</span></small>
+</section>
+</main>
+
+<script src="logo-dash.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+if (window.SwiftlyDash) SwiftlyDash.mount(document.getElementById('dash-host'));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- language ---------- */
+const root = document.documentElement, langBtn = $('#lang');
+const setLang = l => { root.lang = l; langBtn.textContent = l === 'fr' ? 'EN' : 'FR'; try { localStorage.setItem('swiftly-lang', l); } catch (e) {} };
+let saved = null; try { saved = localStorage.getItem('swiftly-lang'); } catch (e) {}
+setLang(saved || ((navigator.language || '').toLowerCase().startsWith('fr') ? 'fr' : 'en'));
+langBtn.addEventListener('click', () => setLang(root.lang === 'fr' ? 'en' : 'fr'));
+
+/* ---------- word mark: lettering only ---------- */
+const ws = $('#word svg'); ws.querySelector('g')?.remove(); ws.querySelector('title')?.remove();
+ws.removeAttribute('width'); ws.removeAttribute('height'); ws.setAttribute('viewBox', '36 4 204 58');
+
+/* ---------- optional clips: hide any that are not uploaded yet ---------- */
+const clips = {};
+['v-lot','v-arrival','v-legacy','v-orbit','v-publish','v-autopost'].forEach(id => {
+  const v = $('#' + id); clips[id] = v;
+  v.querySelector('source').addEventListener('error', () => { v.dataset.missing = '1'; });
+  v.addEventListener('loadedmetadata', () => { v.dataset.ready = '1'; if (id === 'v-legacy') $('#legacy-bg').style.opacity = 0; });
+  v.pause();
+});
+const ok = id => clips[id] && !clips[id].dataset.missing && clips[id].dataset.ready;
+/* scrub a clip to a 0..1 position (coalesced to one seek per frame) */
+const pending = {};
+const scrub = (id, p) => {
+  if (!ok(id)) return;
+  pending[id] = p;
+  if (pending[id + '_raf']) return;
+  pending[id + '_raf'] = requestAnimationFrame(() => {
+    pending[id + '_raf'] = 0;
+    const v = clips[id], t = Math.max(0, Math.min(1, pending[id])) * (v.duration - .05);
+    if (Math.abs(v.currentTime - t) > .01) v.currentTime = t;
+  });
+};
+
+/* ---------- phone feed (example listings) ---------- */
+const CAR = c => `<svg viewBox="0 0 64 30" aria-hidden="true"><path d="M4 22v-5c0-1.6 1-2.8 2.6-3.2l7-1.9 6.8-6.2c1-.9 2.3-1.4 3.7-1.4h13.6c1.6 0 3 .7 4 1.9l5.2 6.2 9 1.9c2.1.5 3.6 2.3 3.6 4.4V22z" fill="${c}"/><path d="M23 12.4l5-4.6c.5-.4 1.1-.6 1.7-.6H35v5.2zM38 7.2h2.6c.8 0 1.5.3 2 .9l3.5 4.3H38z" fill="rgba(255,255,255,.55)"/><circle cx="16" cy="22" r="5" fill="#0B1430"/><circle cx="16" cy="22" r="2" fill="#9AA6C4"/><circle cx="48" cy="22" r="5" fill="#0B1430"/><circle cx="48" cy="22" r="2" fill="#9AA6C4"/></svg>`;
+const L = [['2022 Hyundai Tucson','$27,995','48K km','#E8EDF8','#2F4F8F'],['2021 Toyota RAV4','$31,450','62K km','#EAF3EE','#E9EDF4'],['2023 Hyundai Elantra','$26,900','22K km','#F1ECF7','#B3242B'],['2020 Honda Civic','$21,750','74K km','#EEF2F5','#1C2233'],['2024 Hyundai Kona','$33,480','8K km','#FFF6DF','#2E7D5B'],['2022 Ford F-150','$46,995','40K km','#F5EDEA','#5C6475']];
+/* phone thickness: stacked slices give a solid rounded metal edge while it spins */
+const phoneEl = $('#phone'), T = 18, NS = 16;
+for (let i = 0; i < NS; i++){ const d = document.createElement('div'); d.className = 'slice'; d.style.transform = `translateZ(${(-T / 2 + (i + .5) * T / NS).toFixed(2)}px)`; phoneEl.prepend(d); }
+/* the screen scrolls through the real listings */
+const fbBody = $('#fb-body'), fbBox = $('#fb-scroll');
+const scrollFeed = p => { const max = Math.max(0, fbBody.offsetHeight - fbBox.clientHeight); fbBody.style.transform = `translateY(${(-p * max).toFixed(1)}px)`; };
+
+/* ---------- auto-fill card (example vehicle) ---------- */
+const F = [['Year','Année','2022'],['Make','Marque','Hyundai'],['Model','Modèle','Tucson Preferred'],['Mileage','Kilométrage','48 312 km'],['Price','Prix','$27,995'],['Exterior','Extérieur','Blue'],['Interior','Intérieur','Black'],['Transmission','Transmission','Automatic'],['Description','Description','EN + FR ✓']];
+$('#rows').innerHTML = F.map(f => `<div class="frow"><span class="k"><span class="en">${f[0]}</span><span class="fr">${f[1]}</span></span><span class="v" data-v="${f[2]}"></span><span class="c">✓</span></div>`).join('') +
+  `<span class="pub" id="pub"><span class="en">Publish</span><span class="fr">Publier</span></span>`;
+const rowEls = [...document.querySelectorAll('.frow')];
+const fillRows = p => rowEls.forEach((r, i) => {
+  const local = Math.max(0, Math.min(1, p * rowEls.length - i)), v = r.querySelector('.v'), full = v.dataset.v;
+  v.textContent = full.slice(0, Math.round(local * full.length)); r.classList.toggle('done', local >= 1);
+});
+
+/* ---------- legacy headlights (stand-in until legacy.mp4) ---------- */
+const lights = $('#lights'); let lh = '';
+[[62,9,26],[71,7,38],[83,6,56]].forEach(([y, n, s]) => { for (let i = 0; i < n; i++){ const x = 8 + i * (84 / (n - 1)); lh += `<i style="--s:${s}px;left:calc(${x}% - ${s/2}px);top:${y}%"></i>`; } });
+lights.innerHTML = lh;
+
+/* ---------- smooth scroll (Lenis) ---------- */
+gsap.registerPlugin(ScrollTrigger);
+if (!reduce && window.Lenis){
+  const lenis = new Lenis({lerp:.08, smoothWheel:true});
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add(t => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+}
+
+/* ---------- the film: one scrubbed timeline, 100 units = whole scroll ---------- */
+const CH = [['01','Mystery','Mystère'],['02','Discovery','Découverte'],['03','Desire','Désir'],['04','Obsession','Obsession'],['05','Ownership','Contrôle'],['06','Legacy','Héritage']];
+let chapIdx = -1;
+const setChap = p => {
+  const i = p < .089 ? 0 : p < .244 ? 1 : p < .444 ? 2 : p < .715 ? 3 : p < .82 ? 4 : 5;
+  if (i === chapIdx) return; chapIdx = i;
+  $('#chap').innerHTML = `<b>${CH[i][0]}</b><span>${root.lang === 'fr' ? CH[i][2] : CH[i][1]}</span>`;
+};
+const reveal = (tl, id, at, out) => {
+  const inn = `#${id} .in`;
+  tl.to(inn, {y:'0%', duration:2.4, ease:'expo.out'}, at)
+    .to(inn, {backgroundPosition:'0% 0', duration:3, ease:'none'}, at + .6);
+  if (out != null) tl.to(inn, {y:'-110%', duration:1.6, ease:'expo.in'}, out);
+};
+const P = {lot:0, orbit:0, legacy:0, rows:0, scr:0};
+const tl = gsap.timeline({defaults:{ease:'none'}, scrollTrigger:{
+  trigger:'#exp', start:'top top', end:'+=720%', pin:true, scrub:reduce ? true : 1,
+  onUpdate:s => { gsap.set('#prog', {scaleX:s.progress}); setChap(s.progress); }
+}});
+tl.set({}, {}, 90); // fix the length to 90 units
+
+// 1 Mystery
+tl.to('#hint', {opacity:0, duration:2}, 0)
+  .fromTo('#dash', {scaleX:0}, {scaleX:1, duration:4, ease:'power2.out'}, .5)
+  .to('#v-arrival', {opacity:1, duration:3}, 3);
+reveal(tl, 'l1', 1, 6.5);
+tl.to('#mystery', {opacity:0, duration:3, ease:'power1.inOut'}, 6)
+  .to('#v-arrival', {opacity:0, duration:2}, 8);
+
+// 2-3 Discovery + Desire: scrub the lot film 0 → 60%
+tl.to(P, {lot:.6, duration:30, onUpdate:() => scrub('v-lot', P.lot)}, 8);
+reveal(tl, 'l2', 11, 19);
+reveal(tl, 'l3', 24, 35);
+
+// 4 Obsession: film reaches the phone; the real phone spins in, stops facing you, and your listings scroll on it
+tl.to(P, {lot:.68, duration:10, onUpdate:() => scrub('v-lot', P.lot)}, 38);
+reveal(tl, 'l4', 43, 61);
+tl.to('#v-lot', {opacity:0, duration:2}, 48)
+  .to('#phone-wrap', {opacity:1, duration:2}, 48)
+  .fromTo('#phone', {rotationY:-200, rotationX:10, scale:.78}, {rotationY:-8, rotationX:3, scale:1, duration:4.5, ease:'power3.out', immediateRender:false}, 48)
+  .to('#phone', {rotationY:10, rotationX:0, duration:9, ease:'sine.inOut'}, 52.5)
+  .to(P, {scr:1, duration:8.5, ease:'power1.inOut', onUpdate:() => scrollFeed(P.scr)}, 52.5)
+  .to(P, {orbit:1, duration:14, onUpdate:() => scrub('v-orbit', P.orbit)}, 48)
+  .to('#phone', {rotationY:95, scale:1.08, duration:2, ease:'power2.in'}, 61.5)
+  .to('#phone-wrap', {opacity:0, duration:1.2}, 62.3);
+
+// 5 Ownership: card wipes open, fields fill as you scroll, Publish gets pressed
+tl.to('#own', {opacity:1, duration:2}, 63)
+  .to('#card', {clipPath:'inset(0 0 0% 0 round 18px)', duration:3, ease:'expo.out'}, 63.5)
+  .to(P, {rows:1, duration:8.5, onUpdate:() => { fillRows(P.rows); scrub('v-autopost', P.rows); }}, 64.5)
+  .to({}, {duration:10, onUpdate:function(){ scrub('v-publish', this.progress()); }}, 64)
+  .to('#pub', {keyframes:{scale:[1, .9, 1.04, 1], backgroundColor:['#1F47E6','#16A35F','#16A35F','#16A35F']}, duration:1.5}, 72.2);
+reveal(tl, 'l6', 65, 73.5);
+tl.to('#own', {opacity:0, duration:2}, 74.2);
+
+// 6 Legacy: lot at night, headlights wave on, crane up, logo slam
+tl.to('#legacy', {opacity:1, duration:3}, 74)
+  .fromTo('#legacy-bg', {scale:1.18, yPercent:4}, {scale:1, yPercent:0, duration:17, immediateRender:false}, 74)
+  .to({}, {duration:16, onUpdate:function(){ scrub('v-legacy', this.progress()); }}, 75)
+  .to('#lights i', {opacity:1, duration:.6, stagger:{each:.14, from:'center'}}, 76)
+  .to('#legacy-glow', {opacity:1, duration:4}, 78)
+  .set('#lockup', {opacity:0}, 81)
+  .fromTo('#m-tile', {scale:.2, opacity:0, transformOrigin:'50% 50%'}, {scale:1, opacity:1, duration:1.2, ease:'back.out(2)'}, 81)
+  .fromTo('#m-s', {scale:3.4, opacity:0, transformOrigin:'50% 50%'}, {scale:1, opacity:1, duration:1, ease:'power4.in'}, 81.4)
+  .fromTo('.st', {scaleX:0, transformOrigin:'100% 50%'}, {scaleX:1, duration:1, stagger:.2, ease:'power3.out'}, 82.4)
+  .to('#word', {clipPath:'inset(0 0% 0 0)', duration:1.6, ease:'power3.out'}, 82.7)
+  .to('#ctas', {opacity:1, duration:1.5}, 85.5);
+reveal(tl, 'l7', 83.5, null);
+tl.eventCallback('onUpdate', () => {
+  const p = tl.progress();
+  $('#ctas').classList.toggle('live', p > .96);
+  // the Swiftly Auto logo dash plays when the film reaches its end, and resets if you scroll back
+  const host = document.getElementById('dash-host');
+  if (window.SwiftlyDash && host) {
+    if (p > .895 && !host.dataset.played) { host.dataset.played = '1'; SwiftlyDash.play(host); }
+    else if (p < .86 && host.dataset.played) { delete host.dataset.played; SwiftlyDash.reset(host); }
+  }
+});
+
+/* light camera shake on the logo slam */
+if (!reduce) tl.to('#exp .finale', {keyframes:{x:[-8,7,-4,2,0], y:[4,-3,2,-1,0]}, duration:1}, 82.4);
+
+/* first clip frame shows behind the poster on load */
+const lot = clips['v-lot']; lot.addEventListener('loadeddata', () => { try { lot.currentTime = 0; } catch (e) {} }, {once:true});
+})();
+</script>
+</body>
+</html>

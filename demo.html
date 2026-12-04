@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Book a Swiftly Auto demo</title>
+<meta name="description" content="See how Swiftly Auto posts your dealership inventory to Facebook Marketplace in one click.">
+<meta name="darkreader-lock">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Swiftly Auto "Book a demo" — one question per screen, night theme to match the film.
+   Submits to the Supabase Edge Function `swiftly-lead` (no database key on this page). */
+:root{
+  --night:#03060D; --card:#0B1224; --card2:#111A33; --line:#223053; --ink:#EEF2FC; --muted:#93A0BF;
+  --blue:#1F47E6; --soft:#7D9BFF; --yellow:#FFC21A; --err:#FF8A8A;
+  --f-head:"Inter Tight","Inter",system-ui,sans-serif; --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--night);color:var(--ink);font:16px/1.55 var(--f-body)}
+html[lang="fr"] .en, html:not([lang="fr"]) .fr{display:none!important}
+body{min-height:100svh;display:grid;justify-items:center;align-content:start;padding-top:max(64px,8vh)!important;padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  background:radial-gradient(90% 60% at 50% 0%,#0D1A3F 0%,var(--night) 70%)}
+.top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:16px max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
+.brand{font:italic 800 18px/1 var(--f-head);letter-spacing:-.02em;text-decoration:none;color:#fff}
+.brand b{color:var(--yellow)}
+.lang{font:600 12px/1 var(--f-body);color:#fff;background:transparent;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:9px 12px;cursor:pointer}
+.shell{width:min(560px,100%);display:grid;gap:18px;margin-top:40px}
+.intro h1{margin:0;font:600 clamp(30px,5vw,44px)/1.05 var(--f-head);letter-spacing:-.04em;text-wrap:balance}
+.intro p{margin:8px 0 0;color:var(--muted)}
+.bar{height:4px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--yellow);width:0;transition:width .35s ease}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.step{display:none;padding:clamp(22px,4vw,32px);gap:16px}
+.step.on{display:grid;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.q{margin:0;font:600 20px/1.25 var(--f-head);letter-spacing:-.02em}
+.q small{display:block;font:400 14px/1.4 var(--f-body);color:var(--muted);margin-top:4px;letter-spacing:0}
+.opts{display:grid;gap:10px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt label{display:flex;align-items:center;gap:12px;min-height:52px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card2);cursor:pointer;transition:border-color .15s,background-color .15s}
+.opt label::before{content:"";flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--muted)}
+.opt input:checked + label{border-color:var(--yellow);background:#1A2240}
+.opt input:checked + label::before{border-color:var(--yellow);background:radial-gradient(circle,var(--yellow) 45%,transparent 50%)}
+.opt input:focus-visible + label{outline:2px solid var(--soft);outline-offset:2px}
+.opt label:hover{border-color:var(--soft)}
+.field{display:grid;gap:6px}
+.field label{font-size:14px;color:var(--muted)}
+.field input,.field select{font:16px var(--f-body);color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:13px 14px;min-height:48px;width:100%}
+.field input:focus,.field select:focus{outline:2px solid var(--soft);outline-offset:1px;border-color:transparent}
+.field.bad input,.field.bad select{border-color:var(--err)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.grid2,.opts.two{grid-template-columns:1fr}}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted);cursor:pointer}
+.check input{width:20px;height:20px;margin-top:1px;accent-color:var(--yellow);flex:none}
+.check.bad{color:var(--err)}
+.notice{font-size:13px;color:var(--muted);background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0}
+.err{color:var(--err);font-size:14px;margin:0;min-height:1.2em}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:14px clamp(22px,4vw,32px);border-top:1px solid var(--line);background:rgba(255,255,255,.02)}
+.btn{font:700 15px/1 var(--f-head);border-radius:12px;padding:14px 20px;min-height:48px;cursor:pointer;border:1px solid transparent}
+.btn:focus-visible,.lang:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
+.back{background:transparent;color:var(--muted);border-color:var(--line)}
+.next{background:var(--yellow);color:#0B1430}
+.next[disabled]{opacity:.6;cursor:wait}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.done{text-align:center;justify-items:center}
+.done .tick{width:64px;height:64px;border-radius:50%;background:var(--yellow);color:#0B1430;display:grid;place-items:center;font:700 30px/1 var(--f-head)}
+.foot{text-align:center;font-size:12px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.step.on{animation:none}.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./">Swiftly <b>Auto</b></a>
+  <button class="lang" id="lang" type="button" aria-label="Switch language">FR</button>
+</header>
+
+<main class="shell">
+  <div class="intro">
+    <h1><span class="en">Book your demo</span><span class="fr">Réservez votre démo</span></h1>
+    <p><span class="en">Five quick questions so the demo is about your lot. Takes about a minute.</span><span class="fr">Cinq questions rapides pour que la démo parle de votre terrain. Environ une minute.</span></p>
+  </div>
+  <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+
+  <form class="card" id="form" novalidate>
+    <!-- honeypot: humans never see or fill this -->
+    <div class="hp" aria-hidden="true"><label>Company URL <input type="text" name="hp" id="hp" tabindex="-1" autocomplete="off"></label></div>
+
+    <section class="step on" data-step="1">
+      <p class="q"><span class="en">Do you already get leads from Facebook Marketplace?</span><span class="fr">Recevez-vous déjà des clients via Facebook Marketplace?</span></p>
+      <div class="opts two" role="radiogroup">
+        <div class="opt"><input type="radio" name="fb_leads" id="fb-yes" value="yes"><label for="fb-yes"><span class="en">Yes</span><span class="fr">Oui</span></label></div>
+        <div class="opt"><input type="radio" name="fb_leads" id="fb-no" value="not_yet"><label for="fb-no"><span class="en">Not yet</span><span class="fr">Pas encore</span></label></div>
+      </div>
+    </section>
+
+    <section class="step" data-step="2">
+      <p class="q"><span class="en">What do you sell?</span><span class="fr">Que vendez-vous?</span></p>
+      <div class="opts" role="radiogroup">
+        <div class="opt"><input type="radio" name="industry" id="in-cars" value="cars"><label for="in-cars"><span class="en">Cars &amp; trucks</span><span class="fr">Autos et camions</span></label></div>
+        <div class="opt"><input type="radio" name="industry" id="in-rv" value="rv"><label for="in-rv"><span class="en">RVs &amp; trailers</span><span class="fr">VR et remorques</span></label></div>
+        <div class="opt"><input type="radio" name="industry" id="in-marine" value="marine"><label for="in-marine"><span class="en">Boats &amp; powersports</span><span class="fr">Bateaux et sports motorisés</span></label></div>
+        <div class="opt"><input type="radio" name="industry" id="in-equip" value="equipment"><label for="in-equip"><span class="en">Farm &amp; equipment</span><span class="fr">Équipement et machinerie</span></label></div>
+        <div class="opt"><input type="radio" name="industry" id="in-other" value="other"><label for="in-other"><span class="en">Something else</span><span class="fr">Autre chose</span></label></div>
+      </div>
+      <div class="field" id="other-wrap" hidden>
+        <label for="industry_other"><span class="en">What do you sell?</span><span class="fr">Que vendez-vous?</span></label>
+        <input id="industry_other" name="industry_other" maxlength="160" autocomplete="off">
+      </div>
+    </section>
+
+    <section class="step" data-step="3">
+      <p class="q"><span class="en">How many units do you sell in an average month?</span><span class="fr">Combien d'unités vendez-vous dans un mois moyen?</span></p>
+      <div class="opts two" role="radiogroup">
+        <div class="opt"><input type="radio" name="units" id="u1" value="0-15"><label for="u1">0–15</label></div>
+        <div class="opt"><input type="radio" name="units" id="u2" value="16-30"><label for="u2">16–30</label></div>
+        <div class="opt"><input type="radio" name="units" id="u3" value="31-50"><label for="u3">31–50</label></div>
+        <div class="opt"><input type="radio" name="units" id="u4" value="51-100"><label for="u4">51–100</label></div>
+        <div class="opt"><input type="radio" name="units" id="u5" value="100+"><label for="u5">100+</label></div>
+      </div>
+    </section>
+
+    <section class="step" data-step="4">
+      <p class="q"><span class="en">Tell us about the dealership</span><span class="fr">Parlez-nous de la concession</span></p>
+      <div class="field" data-req><label for="company"><span class="en">Dealership name</span><span class="fr">Nom de la concession</span></label><input id="company" name="company" maxlength="160" autocomplete="organization"></div>
+      <div class="field"><label for="website"><span class="en">Website (optional)</span><span class="fr">Site web (facultatif)</span></label><input id="website" name="website" maxlength="300" inputmode="url" autocomplete="url" placeholder="www."></div>
+      <p class="q" style="font-size:16px;margin-top:4px"><span class="en">Your role</span><span class="fr">Votre rôle</span></p>
+      <div class="opts two" role="radiogroup">
+        <div class="opt"><input type="radio" name="role" id="r1" value="owner"><label for="r1"><span class="en">Owner</span><span class="fr">Propriétaire</span></label></div>
+        <div class="opt"><input type="radio" name="role" id="r2" value="executive"><label for="r2"><span class="en">GM / GSM</span><span class="fr">DG / DGV</span></label></div>
+        <div class="opt"><input type="radio" name="role" id="r3" value="manager"><label for="r3"><span class="en">Sales manager</span><span class="fr">Directeur des ventes</span></label></div>
+        <div class="opt"><input type="radio" name="role" id="r4" value="marketing"><label for="r4"><span class="en">Marketing</span><span class="fr">Marketing</span></label></div>
+        <div class="opt"><input type="radio" name="role" id="r5" value="salesperson"><label for="r5"><span class="en">Salesperson</span><span class="fr">Conseiller aux ventes</span></label></div>
+        <div class="opt"><input type="radio" name="role" id="r6" value="vendor"><label for="r6"><span class="en">Vendor / partner</span><span class="fr">Fournisseur / partenaire</span></label></div>
+      </div>
+    </section>
+
+    <section class="step" data-step="5">
+      <p class="q"><span class="en">Where can we reach you?</span><span class="fr">Comment vous joindre?</span></p>
+      <div class="grid2">
+        <div class="field" data-req><label for="first_name"><span class="en">First name</span><span class="fr">Prénom</span></label><input id="first_name" name="first_name" maxlength="80" autocomplete="given-name"></div>
+        <div class="field" data-req><label for="last_name"><span class="en">Last name</span><span class="fr">Nom</span></label><input id="last_name" name="last_name" maxlength="80" autocomplete="family-name"></div>
+      </div>
+      <div class="grid2">
+        <div class="field" data-req><label for="phone"><span class="en">Phone</span><span class="fr">Téléphone</span></label><input id="phone" name="phone" type="tel" maxlength="40" autocomplete="tel"></div>
+        <div class="field" data-req data-email><label for="email"><span class="en">Email</span><span class="fr">Courriel</span></label><input id="email" name="email" type="email" maxlength="160" autocomplete="email"></div>
+      </div>
+      <div class="field"><label for="heard_from"><span class="en">How did you hear about us?</span><span class="fr">Comment avez-vous entendu parler de nous?</span></label>
+        <select id="heard_from" name="heard_from">
+          <option value="">—</option>
+          <option value="facebook">Facebook</option><option value="instagram">Instagram</option><option value="google">Google</option>
+          <option value="referral" class="opt-en">Referral</option>
+          <option value="colleague">Colleague / Collègue</option>
+          <option value="event">Event / Événement</option>
+          <option value="other">Other / Autre</option>
+        </select>
+      </div>
+      <p class="notice">
+        <span class="en">We use this information only to contact you about Swiftly Auto and set up your demo. It's stored with our service provider in the United States. You can ask us at any time to see, correct or delete it.</span>
+        <span class="fr">Nous utilisons ces renseignements uniquement pour vous joindre au sujet de Swiftly Auto et organiser votre démo. Ils sont conservés chez notre fournisseur aux États-Unis. Vous pouvez en tout temps nous demander de les consulter, corriger ou supprimer.</span>
+      </p>
+      <label class="check" id="privacy-wrap"><input type="checkbox" id="consent_privacy"><span><span class="en">I agree to Swiftly Auto using my information to contact me about a demo.</span><span class="fr">J'accepte que Swiftly Auto utilise mes renseignements pour me joindre au sujet d'une démo.</span></span></label>
+      <label class="check"><input type="checkbox" id="consent_marketing"><span><span class="en">Send me occasional tips and product news by email (optional, unsubscribe anytime).</span><span class="fr">Envoyez-moi des conseils et nouveautés par courriel à l'occasion (facultatif, désabonnement en tout temps).</span></span></label>
+    </section>
+
+    <section class="step done" data-step="6">
+      <div class="tick" aria-hidden="true">✓</div>
+      <p class="q"><span class="en">Thanks, you're on the list.</span><span class="fr">Merci, c'est noté.</span><small><span class="en">We'll call you within one business day to book your demo.</span><span class="fr">Nous vous appellerons d'ici un jour ouvrable pour fixer votre démo.</span></small></p>
+    </section>
+
+    <div class="nav" id="nav">
+      <button type="button" class="btn back" id="back"><span class="en">← Back</span><span class="fr">← Retour</span></button>
+      <p class="err" id="err" role="alert"></p>
+      <button type="submit" class="btn next" id="next"><span class="en">Next →</span><span class="fr">Suivant →</span></button>
+    </div>
+  </form>
+  <p class="foot">© 2026 Swiftly Auto · <span class="en">Not affiliated with Meta or Facebook.</span><span class="fr">Non affilié à Meta ou Facebook.</span></p>
+</main>
+
+<script>
+{
+const ENDPOINT = "https://pgboeyskvxgkxqymukqg.supabase.co/functions/v1/swiftly-lead";
+const $ = s => document.querySelector(s);
+const form = $("#form"), steps = [...document.querySelectorAll(".step")], bar = $("#bar");
+const back = $("#back"), next = $("#next"), err = $("#err"), nav = $("#nav");
+const LAST_Q = 5, started = Date.now();
+let step = 1;
+
+/* language */
+const root = document.documentElement, langBtn = $("#lang");
+const setLang = l => { root.lang = l; langBtn.textContent = l === "fr" ? "EN" : "FR"; try { localStorage.setItem("swiftly-lang", l); } catch (e) {} };
+let saved = null; try { saved = localStorage.getItem("swiftly-lang"); } catch (e) {}
+const qLang = new URLSearchParams(location.search).get("lang");
+setLang(qLang === "fr" || qLang === "en" ? qLang : saved || ((navigator.language || "").toLowerCase().startsWith("fr") ? "fr" : "en"));
+langBtn.addEventListener("click", () => setLang(root.lang === "fr" ? "en" : "fr"));
+const T = (en, fr) => (root.lang === "fr" ? fr : en);
+
+/* where the visitor came from: first visit wins, kept for this browser session */
+const UTM = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"];
+let touch = {};
+try { touch = JSON.parse(sessionStorage.getItem("swiftly-touch") || "{}"); } catch (e) {}
+if (!touch.landing_page) {
+  const qs = new URLSearchParams(location.search);
+  UTM.forEach(k => { if (qs.get(k)) touch[k] = qs.get(k); });
+  const ref = document.referrer;
+  touch.referrer = ref && !ref.startsWith(location.origin) ? ref : "";
+  touch.landing_page = location.href.split("#")[0];
+  try { sessionStorage.setItem("swiftly-touch", JSON.stringify(touch)); } catch (e) {}
+}
+
+/* steps */
+const val = name => (form.querySelector(`[name="${name}"]:checked`) || {}).value || "";
+function show(n) {
+  step = n;
+  steps.forEach(s => s.classList.toggle("on", +s.dataset.step === n));
+  bar.style.width = `${Math.min(100, ((n - 1) / LAST_Q) * 100)}%`;
+  back.style.visibility = n === 1 || n > LAST_Q ? "hidden" : "visible";
+  nav.hidden = n > LAST_Q;
+  next.querySelector(".en").textContent = n === LAST_Q ? "Book my demo" : "Next →";
+  next.querySelector(".fr").textContent = n === LAST_Q ? "Réserver ma démo" : "Suivant →";
+  err.textContent = "";
+  const first = steps[n - 1].querySelector("input:not([type=hidden]),select");
+  if (first && n > 1) first.focus({ preventScroll: true });
+}
+function valid(n) {
+  const s = steps[n - 1];
+  s.querySelectorAll(".bad").forEach(e => e.classList.remove("bad"));
+  if (n === 1 && !val("fb_leads")) return T("Pick an answer to continue.", "Choisissez une réponse pour continuer.");
+  if (n === 2) {
+    if (!val("industry")) return T("Pick what you sell.", "Choisissez ce que vous vendez.");
+    if (val("industry") === "other" && !$("#industry_other").value.trim()) { $("#other-wrap").classList.add("bad"); return T("Tell us what you sell.", "Dites-nous ce que vous vendez."); }
+  }
+  if (n === 3 && !val("units")) return T("Pick your monthly volume.", "Choisissez votre volume mensuel.");
+  if (n === 4) {
+    if (!$("#company").value.trim()) { $("#company").parentElement.classList.add("bad"); return T("Enter the dealership name.", "Entrez le nom de la concession."); }
+    if (!val("role")) return T("Pick your role.", "Choisissez votre rôle.");
+  }
+  if (n === 5) {
+    let bad = false;
+    s.querySelectorAll(".field[data-req]").forEach(f => {
+      const i = f.querySelector("input");
+      const ok = i.value.trim() && (!f.hasAttribute("data-email") || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(i.value.trim()));
+      if (!ok) { f.classList.add("bad"); bad = true; }
+    });
+    if (bad) return T("Fill in your name, phone and a valid email.", "Entrez votre nom, téléphone et un courriel valide.");
+    if (!$("#consent_privacy").checked) { $("#privacy-wrap").classList.add("bad"); return T("Please accept so we can contact you.", "Veuillez accepter pour que nous puissions vous joindre."); }
+  }
+  return "";
+}
+
+/* single-choice questions move on by themselves */
+form.addEventListener("change", e => {
+  const t = e.target;
+  if (t.name === "industry") $("#other-wrap").hidden = t.value !== "other";
+  if (t.type === "radio" && ["fb_leads", "units"].includes(t.name) || (t.name === "industry" && t.value !== "other")) {
+    setTimeout(() => { if (!valid(step)) show(step + 1); }, 220);
+  }
+});
+
+back.addEventListener("click", () => show(Math.max(1, step - 1)));
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  const problem = valid(step);
+  if (problem) { err.textContent = problem; return; }
+  if (step < LAST_Q) { show(step + 1); return; }
+
+  const g = id => $("#" + id).value.trim();
+  const body = {
+    fb_leads: val("fb_leads"), industry: val("industry"), industry_other: g("industry_other"), units: val("units"),
+    company: g("company"), website: g("website"), role: val("role"),
+    first_name: g("first_name"), last_name: g("last_name"), phone: g("phone"), email: g("email"), heard_from: g("heard_from"),
+    consent_privacy: $("#consent_privacy").checked, consent_marketing: $("#consent_marketing").checked,
+    lang: root.lang === "fr" ? "fr" : "en", hp: g("hp"), elapsed_ms: Date.now() - started, ...touch,
+  };
+  next.disabled = true; err.textContent = "";
+  try {
+    const res = await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok || !out.ok) throw new Error(out.error || res.status);
+    show(LAST_Q + 1);
+  } catch (x) {
+    err.textContent = T("We couldn't send that. Check your connection and try again.", "L'envoi n'a pas fonctionné. Vérifiez votre connexion et réessayez.");
+  } finally { next.disabled = false; }
+});
+
+show(1);
+}
+</script>
+</body>
+</html>
