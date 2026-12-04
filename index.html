@@ -315,9 +315,24 @@ const clips = {};
 ['v-lot','v-arrival','v-legacy','v-orbit','v-publish','v-autopost'].forEach(id => {
   const v = $('#' + id); clips[id] = v;
   v.querySelector('source').addEventListener('error', () => { v.dataset.missing = '1'; });
-  v.addEventListener('loadedmetadata', () => { v.dataset.ready = '1'; if (id === 'v-legacy') $('#legacy-bg').style.opacity = 0; });
+  const markReady = () => { v.dataset.ready = '1'; if (id === 'v-legacy') $('#legacy-bg').style.opacity = 0; };
+  v.addEventListener('loadedmetadata', markReady);
+  if (v.readyState >= 1) markReady();
+  v.muted = true; v.playsInline = true;
   v.pause();
 });
+/* phones (iPhone Safari especially) ignore preload and won't decode a video that was never played,
+   so the scrubbed clips stayed frozen on their poster. Prime each clip with a silent play→pause:
+   once on load (muted inline play is allowed) and again on the first touch (covers Low Power Mode). */
+const prime = () => Object.values(clips).forEach(v => {
+  if (v.dataset.missing || v.dataset.primed) return;
+  try { if (v.readyState === 0) v.load(); } catch (e) {}
+  const p = v.play();
+  const done = () => { v.pause(); if (v.readyState >= 1) { v.dataset.primed = '1'; v.dataset.ready = '1'; } };
+  if (p && p.then) p.then(done, () => {}); else done();
+});
+prime();
+['touchstart', 'touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, prime, {passive: true, once: true}));
 const ok = id => clips[id] && !clips[id].dataset.missing && clips[id].dataset.ready;
 /* scrub a clip to a 0..1 position (coalesced to one seek per frame) */
 const pending = {};
@@ -359,6 +374,7 @@ lights.innerHTML = lh;
 
 /* ---------- smooth scroll (Lenis) ---------- */
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ignoreMobileResize: true}); // phone address bar showing/hiding must not re-measure the pinned film mid-scroll
 if (!reduce && window.Lenis){
   const lenis = new Lenis({lerp:.08, smoothWheel:true});
   lenis.on('scroll', ScrollTrigger.update);
