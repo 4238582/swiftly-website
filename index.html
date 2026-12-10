@@ -126,6 +126,7 @@ a{color:inherit}
 .browser video{display:block;width:100%;aspect-ratio:1600/718;object-fit:cover;background:#18191A}
 @media (max-width:760px){.own{place-items:center;padding:0 12px}.card.browser{width:94vw}}
 /* phones: logo + FR + Log in + Install must all fit in one header row */
+@media (max-width:640px){.top .hide-s{display:none}.top .btn{white-space:nowrap}}
 @media (max-width:480px){.top{gap:7px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
   .top .logo{height:22px}.top .btn{padding:9px 11px;font-size:13px;border-radius:10px}.top .lang{padding:8px 9px}}
 @media (max-width:350px){.top .logo{width:22px;overflow:hidden}}
@@ -201,7 +202,8 @@ a{color:inherit}
   <span class="sp"></span>
   <button class="lang" id="lang" type="button" aria-label="Switch language">FR</button>
   <a class="btn btn-g" href="login/"><span class="en">Log in</span><span class="fr">Connexion</span></a>
-  <a class="btn btn-y" href="install/"><span class="en">Install</span><span class="fr">Installer</span></a>
+  <a class="btn btn-g hide-s" href="install/"><span class="en">Install</span><span class="fr">Installer</span></a>
+  <a class="btn btn-y" href="demo.html"><span class="en">Book a demo</span><span class="fr">Réserver une démo</span></a>
 </header>
 
 <main>
@@ -272,7 +274,8 @@ a{color:inherit}
     <div id="dash-host" class="dash-host"></div>
     <h2 id="l7"><span class="mask"><span class="in"><span class="en">Sell the whole lot.</span><span class="fr">Vendez tout le terrain.</span></span></span></h2>
     <div class="ctas" id="ctas">
-      <a class="btn btn-y" href="install/"><span class="en">Install Swiftly Auto</span><span class="fr">Installer Swiftly Auto</span></a>
+      <a class="btn btn-y" href="demo.html"><span class="en">Book a demo</span><span class="fr">Réserver une démo</span></a>
+      <a class="btn btn-g" href="install/"><span class="en">Install Swiftly Auto</span><span class="fr">Installer Swiftly Auto</span></a>
       <a class="btn btn-g" href="https://4238582.github.io/project-mouse/" target="_blank" rel="noopener"><span class="en">Open the app</span><span class="fr">Ouvrir l'application</span></a>
     </div>
   </div>
@@ -286,13 +289,15 @@ a{color:inherit}
 <section class="after">
   <p><span class="en">Swiftly Auto turns your dealership inventory into ready-to-post Marketplace listings, in English and French. You review, you publish.</span><span class="fr">Swiftly Auto transforme l'inventaire de votre concession en annonces Marketplace prêtes à publier, en français et en anglais. Vous vérifiez, vous publiez.</span></p>
   <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
-    <a class="btn btn-y" href="install/"><span class="en">Install Swiftly Auto</span><span class="fr">Installer Swiftly Auto</span></a>
+    <a class="btn btn-y" href="demo.html"><span class="en">Book a demo</span><span class="fr">Réserver une démo</span></a>
+    <a class="btn btn-g" href="install/"><span class="en">Install Swiftly Auto</span><span class="fr">Installer Swiftly Auto</span></a>
     <a class="btn btn-g" href="login/"><span class="en">Log in</span><span class="fr">Connexion</span></a>
   </div>
-  <small>© 2026 Swiftly Auto · <span class="en">Made in Gatineau, QC · Not affiliated with Meta or Facebook.</span><span class="fr">Fait à Gatineau (Qc) · Non affilié à Meta ou Facebook.</span></small>
+  <small>© 2026 Swiftly Auto · <span class="en">Made in Gatineau, QC · Not affiliated with Meta or Facebook.</span><span class="fr">Fait à Gatineau (Qc) · Non affilié à Meta ou Facebook.</span> · <a href="privacy/" style="color:inherit"><span class="en">Privacy</span><span class="fr">Confidentialité</span></a></small>
 </section>
 </main>
 
+<script src="track.js"></script>
 <script src="logo-dash.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>

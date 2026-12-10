@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
 /* Swiftly Auto "Book a demo" — one question per screen, night theme to match the film.
-   Submits to the Supabase Edge Function `swiftly-lead` (no database key on this page). */
+   Submits to the Accounts Hub database (submit_demo_lead). Requests show up in the Hub, under Leads. */
 :root{
   --night:#03060D; --card:#0B1224; --card2:#111A33; --line:#223053; --ink:#EEF2FC; --muted:#93A0BF;
   --blue:#1F47E6; --soft:#7D9BFF; --yellow:#FFC21A; --err:#FF8A8A;
@@ -69,6 +69,24 @@ body{min-height:100svh;display:grid;justify-items:center;align-content:start;pad
 .done{text-align:center;justify-items:center}
 .done .tick{width:64px;height:64px;border-radius:50%;background:var(--yellow);color:#0B1430;display:grid;place-items:center;font:700 30px/1 var(--f-head)}
 .foot{text-align:center;font-size:12px;color:var(--muted)}
+.count{margin:8px 0 0;font-size:13px;color:var(--muted)}
+.q:focus{outline:none}
+.q.sub{font-size:16px;margin-top:4px}
+.opts.three{grid-template-columns:repeat(3,1fr)}
+.opts.three .opt label{padding:12px 10px;gap:8px}
+@media(max-width:520px){.opts.three .opt label{justify-content:center}.opts.three .opt label::before{display:none}}
+.opts.days{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+.opts.days .opt label{padding:10px 12px;gap:0;justify-content:center;text-align:center;font-size:15px}
+.opts.days .opt label::before{display:none}
+.opts.days .opt.wide{grid-column:1/-1}
+.opt.multi label::before{border-radius:5px}
+.opt.multi input:checked + label::before{background:var(--yellow)}
+.field textarea{font:16px/1.5 var(--f-body);color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:13px 14px;width:100%;resize:vertical}
+.field textarea:focus{outline:2px solid var(--soft);outline-offset:1px;border-color:transparent}
+.notice a{color:var(--soft)}
+a.btn{text-decoration:none;display:inline-grid;place-items:center}
+.nav .err{flex:1;text-align:center;padding:0 10px}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.step.on{animation:none}.bar i{transition:none}}
 </style>
 </head>
@@ -81,94 +99,158 @@ body{min-height:100svh;display:grid;justify-items:center;align-content:start;pad
 <main class="shell">
   <div class="intro">
     <h1><span class="en">Book your demo</span><span class="fr">Réservez votre démo</span></h1>
-    <p><span class="en">Five quick questions so the demo is about your lot. Takes about a minute.</span><span class="fr">Cinq questions rapides pour que la démo parle de votre terrain. Environ une minute.</span></p>
+    <p><span class="en">A few quick questions so the demo is about your lot. Takes about two minutes.</span><span class="fr">Quelques questions rapides pour que la démo parle de votre terrain. Environ deux minutes.</span></p>
   </div>
-  <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+  <div><div class="bar" aria-hidden="true"><i id="bar"></i></div><p class="count" id="count" aria-live="polite"></p></div>
 
   <form class="card" id="form" novalidate>
-    <!-- honeypot: humans never see or fill this -->
-    <div class="hp" aria-hidden="true"><label>Company URL <input type="text" name="hp" id="hp" tabindex="-1" autocomplete="off"></label></div>
+    <!-- trap for bots: people never see it, and no browser autofills a field like this -->
+    <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="hp" id="hp" tabindex="-1" autocomplete="new-password" data-lpignore="true" data-1p-ignore></label></div>
 
-    <section class="step on" data-step="1">
-      <p class="q"><span class="en">Do you already get leads from Facebook Marketplace?</span><span class="fr">Recevez-vous déjà des clients via Facebook Marketplace?</span></p>
-      <div class="opts two" role="radiogroup">
-        <div class="opt"><input type="radio" name="fb_leads" id="fb-yes" value="yes"><label for="fb-yes"><span class="en">Yes</span><span class="fr">Oui</span></label></div>
-        <div class="opt"><input type="radio" name="fb_leads" id="fb-no" value="not_yet"><label for="fb-no"><span class="en">Not yet</span><span class="fr">Pas encore</span></label></div>
+    <section class="step on" data-step="1" data-key="fb_leads">
+      <p class="q" tabindex="-1" id="q1"><span class="en">Do you already get leads from Facebook Marketplace?</span><span class="fr">Recevez-vous déjà des clients via Facebook Marketplace?</span></p>
+      <div class="opts two" role="radiogroup" aria-labelledby="q1">
+        <div class="opt"><input type="radio" name="fb_leads" id="fb_leads-yes" value="yes"><label for="fb_leads-yes"><span><span class="en">Yes</span><span class="fr">Oui</span></span></label></div>
+        <div class="opt"><input type="radio" name="fb_leads" id="fb_leads-not_yet" value="not_yet"><label for="fb_leads-not_yet"><span><span class="en">Not yet</span><span class="fr">Pas encore</span></span></label></div>
       </div>
     </section>
 
-    <section class="step" data-step="2">
-      <p class="q"><span class="en">What do you sell?</span><span class="fr">Que vendez-vous?</span></p>
-      <div class="opts" role="radiogroup">
-        <div class="opt"><input type="radio" name="industry" id="in-cars" value="cars"><label for="in-cars"><span class="en">Cars &amp; trucks</span><span class="fr">Autos et camions</span></label></div>
-        <div class="opt"><input type="radio" name="industry" id="in-rv" value="rv"><label for="in-rv"><span class="en">RVs &amp; trailers</span><span class="fr">VR et remorques</span></label></div>
-        <div class="opt"><input type="radio" name="industry" id="in-marine" value="marine"><label for="in-marine"><span class="en">Boats &amp; powersports</span><span class="fr">Bateaux et sports motorisés</span></label></div>
-        <div class="opt"><input type="radio" name="industry" id="in-equip" value="equipment"><label for="in-equip"><span class="en">Farm &amp; equipment</span><span class="fr">Équipement et machinerie</span></label></div>
-        <div class="opt"><input type="radio" name="industry" id="in-other" value="other"><label for="in-other"><span class="en">Something else</span><span class="fr">Autre chose</span></label></div>
-      </div>
-      <div class="field" id="other-wrap" hidden>
-        <label for="industry_other"><span class="en">What do you sell?</span><span class="fr">Que vendez-vous?</span></label>
-        <input id="industry_other" name="industry_other" maxlength="160" autocomplete="off">
+    <section class="step" data-step="2" data-key="who_posts">
+      <p class="q" tabindex="-1" id="q2"><span class="en">Who posts your vehicles on Marketplace today?</span><span class="fr">Qui publie vos véhicules sur Marketplace aujourd'hui?</span></p>
+      <div class="opts " role="radiogroup" aria-labelledby="q2">
+        <div class="opt"><input type="radio" name="who_posts" id="who_posts-nobody" value="nobody"><label for="who_posts-nobody"><span><span class="en">Nobody yet</span><span class="fr">Personne pour le moment</span></span></label></div>
+        <div class="opt"><input type="radio" name="who_posts" id="who_posts-reps" value="reps"><label for="who_posts-reps"><span><span class="en">Each salesperson posts their own</span><span class="fr">Chaque conseiller publie les siens</span></span></label></div>
+        <div class="opt"><input type="radio" name="who_posts" id="who_posts-one_person" value="one_person"><label for="who_posts-one_person"><span><span class="en">One person posts everything</span><span class="fr">Une seule personne publie tout</span></span></label></div>
+        <div class="opt"><input type="radio" name="who_posts" id="who_posts-outside" value="outside"><label for="who_posts-outside"><span><span class="en">An outside company does it</span><span class="fr">Une compagnie externe s'en occupe</span></span></label></div>
       </div>
     </section>
 
-    <section class="step" data-step="3">
-      <p class="q"><span class="en">How many units do you sell in an average month?</span><span class="fr">Combien d'unités vendez-vous dans un mois moyen?</span></p>
-      <div class="opts two" role="radiogroup">
-        <div class="opt"><input type="radio" name="units" id="u1" value="0-15"><label for="u1">0–15</label></div>
-        <div class="opt"><input type="radio" name="units" id="u2" value="16-30"><label for="u2">16–30</label></div>
-        <div class="opt"><input type="radio" name="units" id="u3" value="31-50"><label for="u3">31–50</label></div>
-        <div class="opt"><input type="radio" name="units" id="u4" value="51-100"><label for="u4">51–100</label></div>
-        <div class="opt"><input type="radio" name="units" id="u5" value="100+"><label for="u5">100+</label></div>
+    <section class="step" data-step="3" data-key="industry">
+      <p class="q" tabindex="-1" id="q3"><span class="en">What do you sell?</span><span class="fr">Que vendez-vous?</span></p>
+      <div class="opts " role="radiogroup" aria-labelledby="q3">
+        <div class="opt"><input type="radio" name="industry" id="industry-cars" value="cars"><label for="industry-cars"><span><span class="en">Cars &amp; trucks</span><span class="fr">Autos et camions</span></span></label></div>
+        <div class="opt"><input type="radio" name="industry" id="industry-rv" value="rv"><label for="industry-rv"><span><span class="en">RVs &amp; trailers</span><span class="fr">VR et remorques</span></span></label></div>
+        <div class="opt"><input type="radio" name="industry" id="industry-marine" value="marine"><label for="industry-marine"><span><span class="en">Boats &amp; powersports</span><span class="fr">Bateaux et sports motorisés</span></span></label></div>
+        <div class="opt"><input type="radio" name="industry" id="industry-equipment" value="equipment"><label for="industry-equipment"><span><span class="en">Farm &amp; equipment</span><span class="fr">Équipement et machinerie</span></span></label></div>
+        <div class="opt"><input type="radio" name="industry" id="industry-other" value="other"><label for="industry-other"><span><span class="en">Something else</span><span class="fr">Autre chose</span></span></label></div>
+      </div>
+      <div class="field" id="other-wrap" hidden><label for="industry_other"><span class="en">Tell us what</span><span class="fr">Précisez</span></label><input id="industry_other" name="industry_other" maxlength="160" autocomplete="off"></div>
+    </section>
+
+    <section class="step" data-step="4" data-key="units">
+      <p class="q" tabindex="-1" id="q4"><span class="en">How many units does your store sell in an average month?</span><span class="fr">Combien d'unités votre commerce vend-il dans un mois moyen?</span></p>
+      <div class="opts two" role="radiogroup" aria-labelledby="q4">
+        <div class="opt"><input type="radio" name="units" id="units-0-15" value="0-15"><label for="units-0-15">0–15</label></div>
+        <div class="opt"><input type="radio" name="units" id="units-16-30" value="16-30"><label for="units-16-30">16–30</label></div>
+        <div class="opt"><input type="radio" name="units" id="units-31-50" value="31-50"><label for="units-31-50">31–50</label></div>
+        <div class="opt"><input type="radio" name="units" id="units-51-100" value="51-100"><label for="units-51-100">51–100</label></div>
+        <div class="opt"><input type="radio" name="units" id="units-100p" value="100+"><label for="units-100p">100+</label></div>
       </div>
     </section>
 
-    <section class="step" data-step="4">
-      <p class="q"><span class="en">Tell us about the dealership</span><span class="fr">Parlez-nous de la concession</span></p>
+    <section class="step" data-step="5" data-key="team_size">
+      <p class="q" tabindex="-1" id="q5"><span class="en">How many salespeople are on your team?</span><span class="fr">Combien de conseillers aux ventes dans votre équipe?</span></p>
+      <div class="opts two" role="radiogroup" aria-labelledby="q5">
+        <div class="opt"><input type="radio" name="team_size" id="team_size-1" value="1"><label for="team_size-1"><span><span class="en">Just me</span><span class="fr">Juste moi</span></span></label></div>
+        <div class="opt"><input type="radio" name="team_size" id="team_size-2-5" value="2-5"><label for="team_size-2-5">2–5</label></div>
+        <div class="opt"><input type="radio" name="team_size" id="team_size-6-10" value="6-10"><label for="team_size-6-10">6–10</label></div>
+        <div class="opt"><input type="radio" name="team_size" id="team_size-11-20" value="11-20"><label for="team_size-11-20">11–20</label></div>
+        <div class="opt"><input type="radio" name="team_size" id="team_size-20p" value="20+"><label for="team_size-20p">20+</label></div>
+      </div>
+    </section>
+
+    <section class="step" data-step="6" data-key="goals">
+      <p class="q" tabindex="-1" id="q6"><span class="en">What would you like to improve?</span><span class="fr">Qu'aimeriez-vous améliorer?</span><small><span class="en">Pick as many as you want.</span><span class="fr">Choisissez-en autant que vous voulez.</span></small></p>
+      <div class="opts " role="group" aria-labelledby="q6">
+        <div class="opt multi"><input type="checkbox" name="goals" id="goals-faster" value="faster"><label for="goals-faster"><span><span class="en">Post vehicles faster</span><span class="fr">Publier les véhicules plus vite</span></span></label></div>
+        <div class="opt multi"><input type="checkbox" name="goals" id="goals-more_leads" value="more_leads"><label for="goals-more_leads"><span><span class="en">Get more leads from Marketplace</span><span class="fr">Avoir plus de clients via Marketplace</span></span></label></div>
+        <div class="opt multi"><input type="checkbox" name="goals" id="goals-follow_up" value="follow_up"><label for="goals-follow_up"><span><span class="en">Follow up with customers better</span><span class="fr">Mieux faire le suivi des clients</span></span></label></div>
+        <div class="opt multi"><input type="checkbox" name="goals" id="goals-trade_ins" value="trade_ins"><label for="goals-trade_ins"><span><span class="en">Handle trade-in evaluations</span><span class="fr">Gérer les évaluations d'échange</span></span></label></div>
+        <div class="opt multi"><input type="checkbox" name="goals" id="goals-tracking" value="tracking"><label for="goals-tracking"><span><span class="en">See what each salesperson is doing</span><span class="fr">Voir ce que fait chaque conseiller</span></span></label></div>
+        <div class="opt multi"><input type="checkbox" name="goals" id="goals-price" value="price"><label for="goals-price"><span><span class="en">Pay less than what we pay now</span><span class="fr">Payer moins cher qu'actuellement</span></span></label></div>
+      </div>
+    </section>
+
+    <section class="step" data-step="7" data-key="timeline">
+      <p class="q" tabindex="-1" id="q7"><span class="en">When would you like to start?</span><span class="fr">Quand aimeriez-vous commencer?</span></p>
+      <div class="opts " role="radiogroup" aria-labelledby="q7">
+        <div class="opt"><input type="radio" name="timeline" id="timeline-now" value="now"><label for="timeline-now"><span><span class="en">As soon as possible</span><span class="fr">Dès que possible</span></span></label></div>
+        <div class="opt"><input type="radio" name="timeline" id="timeline-month" value="month"><label for="timeline-month"><span><span class="en">Within a month</span><span class="fr">D'ici un mois</span></span></label></div>
+        <div class="opt"><input type="radio" name="timeline" id="timeline-quarter" value="quarter"><label for="timeline-quarter"><span><span class="en">In 1 to 3 months</span><span class="fr">Dans 1 à 3 mois</span></span></label></div>
+        <div class="opt"><input type="radio" name="timeline" id="timeline-looking" value="looking"><label for="timeline-looking"><span><span class="en">Just looking for now</span><span class="fr">Je regarde pour le moment</span></span></label></div>
+      </div>
+    </section>
+
+    <section class="step" data-step="8" data-key="dealer">
+      <p class="q" tabindex="-1"><span class="en">Tell us about the dealership</span><span class="fr">Parlez-nous de la concession</span></p>
       <div class="field" data-req><label for="company"><span class="en">Dealership name</span><span class="fr">Nom de la concession</span></label><input id="company" name="company" maxlength="160" autocomplete="organization"></div>
+      <div class="grid2"><div class="field"><label for="city"><span class="en">City (optional)</span><span class="fr">Ville (facultatif)</span></label><input id="city" name="city" maxlength="100" autocomplete="address-level2"></div>
       <div class="field"><label for="website"><span class="en">Website (optional)</span><span class="fr">Site web (facultatif)</span></label><input id="website" name="website" maxlength="300" inputmode="url" autocomplete="url" placeholder="www."></div>
-      <p class="q" style="font-size:16px;margin-top:4px"><span class="en">Your role</span><span class="fr">Votre rôle</span></p>
-      <div class="opts two" role="radiogroup">
-        <div class="opt"><input type="radio" name="role" id="r1" value="owner"><label for="r1"><span class="en">Owner</span><span class="fr">Propriétaire</span></label></div>
-        <div class="opt"><input type="radio" name="role" id="r2" value="executive"><label for="r2"><span class="en">GM / GSM</span><span class="fr">DG / DGV</span></label></div>
-        <div class="opt"><input type="radio" name="role" id="r3" value="manager"><label for="r3"><span class="en">Sales manager</span><span class="fr">Directeur des ventes</span></label></div>
-        <div class="opt"><input type="radio" name="role" id="r4" value="marketing"><label for="r4"><span class="en">Marketing</span><span class="fr">Marketing</span></label></div>
-        <div class="opt"><input type="radio" name="role" id="r5" value="salesperson"><label for="r5"><span class="en">Salesperson</span><span class="fr">Conseiller aux ventes</span></label></div>
-        <div class="opt"><input type="radio" name="role" id="r6" value="vendor"><label for="r6"><span class="en">Vendor / partner</span><span class="fr">Fournisseur / partenaire</span></label></div>
+      </div>
+      <div class="field"><label for="current_crm"><span class="en">CRM or tools you use now (optional)</span><span class="fr">CRM ou outils utilisés en ce moment (facultatif)</span></label><input id="current_crm" name="current_crm" maxlength="120" autocomplete="off" placeholder="Activix, VinSolutions, Excel…"></div>
+      <p class="q sub" id="q8"><span class="en">Your role</span><span class="fr">Votre rôle</span></p>
+      <div class="opts two" role="radiogroup" aria-labelledby="q8">
+        <div class="opt"><input type="radio" name="role" id="role-owner" value="owner"><label for="role-owner"><span><span class="en">Owner</span><span class="fr">Propriétaire</span></span></label></div>
+        <div class="opt"><input type="radio" name="role" id="role-executive" value="executive"><label for="role-executive"><span><span class="en">GM / GSM</span><span class="fr">DG / DGV</span></span></label></div>
+        <div class="opt"><input type="radio" name="role" id="role-manager" value="manager"><label for="role-manager"><span><span class="en">Sales manager</span><span class="fr">Directeur des ventes</span></span></label></div>
+        <div class="opt"><input type="radio" name="role" id="role-marketing" value="marketing"><label for="role-marketing">Marketing</label></div>
+        <div class="opt"><input type="radio" name="role" id="role-salesperson" value="salesperson"><label for="role-salesperson"><span><span class="en">Salesperson</span><span class="fr">Conseiller aux ventes</span></span></label></div>
+        <div class="opt"><input type="radio" name="role" id="role-vendor" value="vendor"><label for="role-vendor"><span><span class="en">Vendor / partner</span><span class="fr">Fournisseur / partenaire</span></span></label></div>
       </div>
     </section>
 
-    <section class="step" data-step="5">
-      <p class="q"><span class="en">Where can we reach you?</span><span class="fr">Comment vous joindre?</span></p>
-      <div class="grid2">
-        <div class="field" data-req><label for="first_name"><span class="en">First name</span><span class="fr">Prénom</span></label><input id="first_name" name="first_name" maxlength="80" autocomplete="given-name"></div>
-        <div class="field" data-req><label for="last_name"><span class="en">Last name</span><span class="fr">Nom</span></label><input id="last_name" name="last_name" maxlength="80" autocomplete="family-name"></div>
+    <section class="step" data-step="9" data-key="when">
+      <p class="q" tabindex="-1" id="q9"><span class="en">When works for your demo?</span><span class="fr">Quel moment vous convient pour la démo?</span><small><span class="en">About 20 minutes. We'll confirm the exact time with you.</span><span class="fr">Environ 20 minutes. Nous confirmerons l'heure exacte avec vous.</span></small></p>
+      <div class="opts days" id="days" role="radiogroup" aria-labelledby="q9"></div>
+      <p class="q sub" id="q9b"><span class="en">Time of day</span><span class="fr">Moment de la journée</span></p>
+      <div class="opts two" role="radiogroup" aria-labelledby="q9b">
+        <div class="opt"><input type="radio" name="pref_time" id="pref_time-morning" value="morning"><label for="pref_time-morning"><span><span class="en">Morning (9–12)</span><span class="fr">Matin (9 h–12 h)</span></span></label></div>
+        <div class="opt"><input type="radio" name="pref_time" id="pref_time-afternoon" value="afternoon"><label for="pref_time-afternoon"><span><span class="en">Afternoon (12–5)</span><span class="fr">Après-midi (12 h–17 h)</span></span></label></div>
+        <div class="opt"><input type="radio" name="pref_time" id="pref_time-evening" value="evening"><label for="pref_time-evening"><span><span class="en">Evening (5–8)</span><span class="fr">Soir (17 h–20 h)</span></span></label></div>
+        <div class="opt"><input type="radio" name="pref_time" id="pref_time-any" value="any"><label for="pref_time-any"><span><span class="en">Any time</span><span class="fr">N'importe quand</span></span></label></div>
       </div>
-      <div class="grid2">
-        <div class="field" data-req><label for="phone"><span class="en">Phone</span><span class="fr">Téléphone</span></label><input id="phone" name="phone" type="tel" maxlength="40" autocomplete="tel"></div>
-        <div class="field" data-req data-email><label for="email"><span class="en">Email</span><span class="fr">Courriel</span></label><input id="email" name="email" type="email" maxlength="160" autocomplete="email"></div>
+      <p class="q sub" id="q9c"><span class="en">How?</span><span class="fr">Comment?</span></p>
+      <div class="opts " role="radiogroup" aria-labelledby="q9c">
+        <div class="opt"><input type="radio" name="demo_type" id="demo_type-video" value="video"><label for="demo_type-video"><span><span class="en">Video call</span><span class="fr">Appel vidéo</span></span></label></div>
+        <div class="opt"><input type="radio" name="demo_type" id="demo_type-phone" value="phone"><label for="demo_type-phone"><span><span class="en">Phone</span><span class="fr">Téléphone</span></span></label></div>
+        <div class="opt"><input type="radio" name="demo_type" id="demo_type-in_person" value="in_person"><label for="demo_type-in_person"><span><span class="en">In person (Gatineau–Ottawa)</span><span class="fr">En personne (Gatineau–Ottawa)</span></span></label></div>
+      </div>
+    </section>
+
+    <section class="step" data-step="10" data-key="contact">
+      <p class="q" tabindex="-1"><span class="en">Where can we reach you?</span><span class="fr">Comment vous joindre?</span></p>
+      <div class="grid2"><div class="field" data-req><label for="first_name"><span class="en">First name</span><span class="fr">Prénom</span></label><input id="first_name" name="first_name" maxlength="80" autocomplete="given-name"></div>
+      <div class="field" data-req><label for="last_name"><span class="en">Last name</span><span class="fr">Nom</span></label><input id="last_name" name="last_name" maxlength="80" autocomplete="family-name"></div>
+      </div>
+      <div class="grid2"><div class="field" data-req data-phone><label for="phone"><span class="en">Phone</span><span class="fr">Téléphone</span></label><input id="phone" name="phone" type="tel" maxlength="40" autocomplete="tel"></div>
+      <div class="field" data-req data-email><label for="email"><span class="en">Email</span><span class="fr">Courriel</span></label><input id="email" name="email" type="email" maxlength="160" autocomplete="email"></div>
+      </div>
+      <p class="q sub" id="q10"><span class="en">Best way to reach you</span><span class="fr">Meilleure façon de vous joindre</span></p>
+      <div class="opts three" role="radiogroup" aria-labelledby="q10">
+        <div class="opt"><input type="radio" name="contact_by" id="contact_by-call" value="call"><label for="contact_by-call"><span><span class="en">Call</span><span class="fr">Appel</span></span></label></div>
+        <div class="opt"><input type="radio" name="contact_by" id="contact_by-text" value="text"><label for="contact_by-text"><span><span class="en">Text</span><span class="fr">Texto</span></span></label></div>
+        <div class="opt"><input type="radio" name="contact_by" id="contact_by-email" value="email"><label for="contact_by-email"><span><span class="en">Email</span><span class="fr">Courriel</span></span></label></div>
       </div>
       <div class="field"><label for="heard_from"><span class="en">How did you hear about us?</span><span class="fr">Comment avez-vous entendu parler de nous?</span></label>
         <select id="heard_from" name="heard_from">
           <option value="">—</option>
           <option value="facebook">Facebook</option><option value="instagram">Instagram</option><option value="google">Google</option>
-          <option value="referral" class="opt-en">Referral</option>
+          <option value="referral">Referral / Référence</option>
           <option value="colleague">Colleague / Collègue</option>
           <option value="event">Event / Événement</option>
           <option value="other">Other / Autre</option>
         </select>
       </div>
-      <p class="notice">
-        <span class="en">We use this information only to contact you about Swiftly Auto and set up your demo. It's stored with our service provider in the United States. You can ask us at any time to see, correct or delete it.</span>
-        <span class="fr">Nous utilisons ces renseignements uniquement pour vous joindre au sujet de Swiftly Auto et organiser votre démo. Ils sont conservés chez notre fournisseur aux États-Unis. Vous pouvez en tout temps nous demander de les consulter, corriger ou supprimer.</span>
-      </p>
+      <div class="field"><label for="message"><span class="en">Anything else we should know? (optional)</span><span class="fr">Autre chose à savoir? (facultatif)</span></label><textarea id="message" name="message" rows="3" maxlength="1500"></textarea></div>
+      <p class="notice"><span class="en">We use this information only to contact you about Swiftly Auto and set up your demo. It's stored with our service provider (Supabase), which may be outside Quebec, and only our team can see it. You can ask us at any time to see, correct or delete it. <a href="privacy/">Privacy policy</a></span><span class="fr">Nous utilisons ces renseignements uniquement pour vous joindre au sujet de Swiftly Auto et organiser votre démo. Ils sont conservés chez notre fournisseur (Supabase), qui peut se trouver hors du Québec, et seule notre équipe y a accès. Vous pouvez en tout temps demander à les consulter, les corriger ou les supprimer. <a href="privacy/">Politique de confidentialité</a></span></p>
       <label class="check" id="privacy-wrap"><input type="checkbox" id="consent_privacy"><span><span class="en">I agree to Swiftly Auto using my information to contact me about a demo.</span><span class="fr">J'accepte que Swiftly Auto utilise mes renseignements pour me joindre au sujet d'une démo.</span></span></label>
       <label class="check"><input type="checkbox" id="consent_marketing"><span><span class="en">Send me occasional tips and product news by email (optional, unsubscribe anytime).</span><span class="fr">Envoyez-moi des conseils et nouveautés par courriel à l'occasion (facultatif, désabonnement en tout temps).</span></span></label>
     </section>
 
-    <section class="step done" data-step="6">
+    <section class="step done" data-step="11" data-key="done">
       <div class="tick" aria-hidden="true">✓</div>
-      <p class="q"><span class="en">Thanks, you're on the list.</span><span class="fr">Merci, c'est noté.</span><small><span class="en">We'll call you within one business day to book your demo.</span><span class="fr">Nous vous appellerons d'ici un jour ouvrable pour fixer votre démo.</span></small></p>
+      <p class="q" tabindex="-1"><span class="en">Your demo request is in.</span><span class="fr">Votre demande de démo est envoyée.</span><small id="done-when"></small><small><span class="en">We'll reach out within one business day to confirm.</span><span class="fr">Nous vous joindrons d'ici un jour ouvrable pour confirmer.</span></small></p>
+      <a class="btn back" href="./"><span class="en">Back to Swiftly Auto</span><span class="fr">Retour à Swiftly Auto</span></a>
     </section>
 
     <div class="nav" id="nav">
@@ -180,112 +262,146 @@ body{min-height:100svh;display:grid;justify-items:center;align-content:start;pad
   <p class="foot">© 2026 Swiftly Auto · <span class="en">Not affiliated with Meta or Facebook.</span><span class="fr">Non affilié à Meta ou Facebook.</span></p>
 </main>
 
+<script src="track.js"></script>
 <script>
 {
-const ENDPOINT = "https://pgboeyskvxgkxqymukqg.supabase.co/functions/v1/swiftly-lead";
 const $ = s => document.querySelector(s);
-const form = $("#form"), steps = [...document.querySelectorAll(".step")], bar = $("#bar");
+const form = $("#form"), steps = [...document.querySelectorAll(".step")], bar = $("#bar"), count = $("#count");
 const back = $("#back"), next = $("#next"), err = $("#err"), nav = $("#nav");
-const LAST_Q = 5, started = Date.now();
-let step = 1;
+const LAST_Q = steps.length - 1, started = Date.now();
+const keyOf = n => steps[n - 1].dataset.key;
+let step = 1, sent = null;
 
 /* language */
 const root = document.documentElement, langBtn = $("#lang");
-const setLang = l => { root.lang = l; langBtn.textContent = l === "fr" ? "EN" : "FR"; try { localStorage.setItem("swiftly-lang", l); } catch (e) {} };
+const isFr = () => root.lang === "fr";
+const T = (en, fr) => (isFr() ? fr : en);
+const setLang = l => {
+  root.lang = l; langBtn.textContent = l === "fr" ? "EN" : "FR"; err.textContent = "";
+  document.title = T("Book a Swiftly Auto demo", "Réservez une démo Swiftly Auto");
+  try { localStorage.setItem("swiftly-lang", l); } catch (e) {}
+  label();
+};
 let saved = null; try { saved = localStorage.getItem("swiftly-lang"); } catch (e) {}
 const qLang = new URLSearchParams(location.search).get("lang");
-setLang(qLang === "fr" || qLang === "en" ? qLang : saved || ((navigator.language || "").toLowerCase().startsWith("fr") ? "fr" : "en"));
-langBtn.addEventListener("click", () => setLang(root.lang === "fr" ? "en" : "fr"));
-const T = (en, fr) => (root.lang === "fr" ? fr : en);
 
-/* where the visitor came from: first visit wins, kept for this browser session */
-const UTM = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"];
-let touch = {};
-try { touch = JSON.parse(sessionStorage.getItem("swiftly-touch") || "{}"); } catch (e) {}
-if (!touch.landing_page) {
-  const qs = new URLSearchParams(location.search);
-  UTM.forEach(k => { if (qs.get(k)) touch[k] = qs.get(k); });
-  const ref = document.referrer;
-  touch.referrer = ref && !ref.startsWith(location.origin) ? ref : "";
-  touch.landing_page = location.href.split("#")[0];
-  try { sessionStorage.setItem("swiftly-touch", JSON.stringify(touch)); } catch (e) {}
+/* the next 9 days we do demos (Monday to Saturday), starting tomorrow */
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const dayLabel = (v, l, long) => {
+  const [y, m, d] = v.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(l + "-CA", long ? { weekday: "long", month: "long", day: "numeric" } : { weekday: "short", month: "short", day: "numeric" });
+};
+{
+  const list = [["any", "First available", "Première disponibilité"]], d = new Date(); d.setHours(12, 0, 0, 0);
+  while (list.length < 10) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0) list.push([iso(d), dayLabel(iso(d), "en"), dayLabel(iso(d), "fr")]); }
+  $("#days").innerHTML = list.map(([v, en, fr], i) => `<div class="opt${i ? "" : " wide"}"><input type="radio" name="pref_date" id="day-${i}" value="${v}"><label for="day-${i}"><span class="en">${en}</span><span class="fr">${fr}</span></label></div>`).join("");
 }
+const TIME = { morning: ["in the morning", "le matin"], afternoon: ["in the afternoon", "l'après-midi"], evening: ["in the evening", "le soir"], any: ["any time", "n'importe quand"] };
 
-/* steps */
 const val = name => (form.querySelector(`[name="${name}"]:checked`) || {}).value || "";
+const vals = name => [...form.querySelectorAll(`[name="${name}"]:checked`)].map(i => i.value);
+const g = id => $("#" + id).value.trim();
+
+function label() {
+  count.textContent = step > LAST_Q ? "" : T(`Question ${step} of ${LAST_Q}`, `Question ${step} de ${LAST_Q}`);
+  if (sent) {
+    const day = sent.date === "any" ? T("First available", "Première disponibilité") : dayLabel(sent.date, isFr() ? "fr" : "en", true);
+    $("#done-when").textContent = `${T("You asked for:", "Vous avez demandé :")} ${day}, ${TIME[sent.time][isFr() ? 1 : 0]}.`;
+  }
+}
 function show(n) {
   step = n;
   steps.forEach(s => s.classList.toggle("on", +s.dataset.step === n));
   bar.style.width = `${Math.min(100, ((n - 1) / LAST_Q) * 100)}%`;
   back.style.visibility = n === 1 || n > LAST_Q ? "hidden" : "visible";
-  nav.hidden = n > LAST_Q;
+  nav.style.display = n > LAST_Q ? "none" : "";
   next.querySelector(".en").textContent = n === LAST_Q ? "Book my demo" : "Next →";
   next.querySelector(".fr").textContent = n === LAST_Q ? "Réserver ma démo" : "Suivant →";
   err.textContent = "";
-  const first = steps[n - 1].querySelector("input:not([type=hidden]),select");
-  if (first && n > 1) first.focus({ preventScroll: true });
+  label();
+  if (n > 1) { steps[n - 1].querySelector(".q").focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: "smooth" }); }
 }
 function valid(n) {
-  const s = steps[n - 1];
+  const s = steps[n - 1], k = keyOf(n);
   s.querySelectorAll(".bad").forEach(e => e.classList.remove("bad"));
-  if (n === 1 && !val("fb_leads")) return T("Pick an answer to continue.", "Choisissez une réponse pour continuer.");
-  if (n === 2) {
-    if (!val("industry")) return T("Pick what you sell.", "Choisissez ce que vous vendez.");
-    if (val("industry") === "other" && !$("#industry_other").value.trim()) { $("#other-wrap").classList.add("bad"); return T("Tell us what you sell.", "Dites-nous ce que vous vendez."); }
-  }
-  if (n === 3 && !val("units")) return T("Pick your monthly volume.", "Choisissez votre volume mensuel.");
-  if (n === 4) {
-    if (!$("#company").value.trim()) { $("#company").parentElement.classList.add("bad"); return T("Enter the dealership name.", "Entrez le nom de la concession."); }
+  const PICK = T("Pick an answer to continue.", "Choisissez une réponse pour continuer.");
+  if (["fb_leads", "who_posts", "industry", "units", "team_size", "goals", "timeline"].includes(k) && !val(k)) return PICK;
+  if (k === "industry" && val("industry") === "other" && !g("industry_other")) { $("#other-wrap").classList.add("bad"); return T("Tell us what you sell.", "Dites-nous ce que vous vendez."); }
+  if (k === "dealer") {
+    if (!g("company")) { $("#company").parentElement.classList.add("bad"); return T("Enter the dealership name.", "Entrez le nom de la concession."); }
     if (!val("role")) return T("Pick your role.", "Choisissez votre rôle.");
   }
-  if (n === 5) {
+  if (k === "when") {
+    if (!val("pref_date")) return T("Pick a day.", "Choisissez une journée.");
+    if (!val("pref_time")) return T("Pick a time of day.", "Choisissez un moment de la journée.");
+    if (!val("demo_type")) return T("Pick how you'd like the demo.", "Choisissez le type de démo.");
+  }
+  if (k === "contact") {
     let bad = false;
     s.querySelectorAll(".field[data-req]").forEach(f => {
-      const i = f.querySelector("input");
-      const ok = i.value.trim() && (!f.hasAttribute("data-email") || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(i.value.trim()));
+      const v = f.querySelector("input").value.trim();
+      const ok = v && (!f.hasAttribute("data-email") || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) && (!f.hasAttribute("data-phone") || v.replace(/\D/g, "").length >= 10);
       if (!ok) { f.classList.add("bad"); bad = true; }
     });
-    if (bad) return T("Fill in your name, phone and a valid email.", "Entrez votre nom, téléphone et un courriel valide.");
+    if (bad) return T("Check your name, 10-digit phone and email.", "Vérifiez votre nom, téléphone (10 chiffres) et courriel.");
     if (!$("#consent_privacy").checked) { $("#privacy-wrap").classList.add("bad"); return T("Please accept so we can contact you.", "Veuillez accepter pour que nous puissions vous joindre."); }
   }
   return "";
 }
 
-/* single-choice questions move on by themselves */
+/* Works even if an ad blocker stops track.js. Same public key as there: it can add a request, not read any. */
+const send = body => fetch("https://evgolfjrfboqgntnntqf.supabase.co/rest/v1/rpc/submit_demo_lead", {
+  method: "POST", headers: { apikey: "sb_publishable_VdNQ0CAIWis7Ro0IUr2Xag_8NejB0NM", "Content-Type": "application/json" }, body: JSON.stringify({ p: body }),
+});
+
+/* One-answer questions move on by themselves when tapped (not when using the arrow keys). */
+let tapped = 0;
+form.addEventListener("pointerdown", () => { tapped = Date.now(); });
 form.addEventListener("change", e => {
   const t = e.target;
   if (t.name === "industry") $("#other-wrap").hidden = t.value !== "other";
-  if (t.type === "radio" && ["fb_leads", "units"].includes(t.name) || (t.name === "industry" && t.value !== "other")) {
-    setTimeout(() => { if (!valid(step)) show(step + 1); }, 220);
+  const auto = ["fb_leads", "who_posts", "industry", "units", "team_size", "timeline"];
+  if (t.type === "radio" && auto.includes(t.name) && t.value !== "other" && Date.now() - tapped < 1500) {
+    const at = step;
+    setTimeout(() => { if (step === at && !valid(at)) show(at + 1); }, 220);
   }
 });
 
 back.addEventListener("click", () => show(Math.max(1, step - 1)));
 form.addEventListener("submit", async e => {
   e.preventDefault();
+  if (step > LAST_Q || next.disabled) return;
   const problem = valid(step);
   if (problem) { err.textContent = problem; return; }
   if (step < LAST_Q) { show(step + 1); return; }
 
-  const g = id => $("#" + id).value.trim();
   const body = {
-    fb_leads: val("fb_leads"), industry: val("industry"), industry_other: g("industry_other"), units: val("units"),
-    company: g("company"), website: g("website"), role: val("role"),
-    first_name: g("first_name"), last_name: g("last_name"), phone: g("phone"), email: g("email"), heard_from: g("heard_from"),
+    fb_leads: val("fb_leads"), who_posts: val("who_posts"), industry: val("industry"), industry_other: g("industry_other"),
+    units: val("units"), team_size: val("team_size"), goals: vals("goals"), timeline: val("timeline"),
+    company: g("company"), city: g("city"), website: g("website"), current_crm: g("current_crm"), role: val("role"),
+    pref_date: val("pref_date") === "any" ? "" : val("pref_date"), pref_time: val("pref_time"), demo_type: val("demo_type"),
+    first_name: g("first_name"), last_name: g("last_name"), phone: g("phone"), email: g("email"),
+    contact_by: val("contact_by"), heard_from: g("heard_from"), message: g("message"),
     consent_privacy: $("#consent_privacy").checked, consent_marketing: $("#consent_marketing").checked,
-    lang: root.lang === "fr" ? "fr" : "en", hp: g("hp"), elapsed_ms: Date.now() - started, ...touch,
+    lang: isFr() ? "fr" : "en", hp: g("hp"), elapsed_ms: Date.now() - started,
+    ...(window.SwiftlyTrack ? SwiftlyTrack.touch() : {}),
   };
   next.disabled = true; err.textContent = "";
   try {
-    const res = await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    const out = await res.json().catch(() => ({}));
-    if (!res.ok || !out.ok) throw new Error(out.error || res.status);
+    const res = await send(body);
+    const out = await res.json().catch(() => null);
+    if (!res.ok || !out || !out.ok) throw Object.assign(new Error("not saved"), { out });
+    sent = { date: val("pref_date"), time: val("pref_time") };
     show(LAST_Q + 1);
   } catch (x) {
-    err.textContent = T("We couldn't send that. Check your connection and try again.", "L'envoi n'a pas fonctionné. Vérifiez votre connexion et réessayez.");
+    err.textContent = x.out && x.out.error === "missing"
+      ? T("Something's missing. Check your name, phone and email.", "Il manque une information. Vérifiez votre nom, téléphone et courriel.")
+      : T("We couldn't send that. Check your connection and try again.", "L'envoi n'a pas fonctionné. Vérifiez votre connexion et réessayez.");
   } finally { next.disabled = false; }
 });
 
+setLang(qLang === "fr" || qLang === "en" ? qLang : saved || ((navigator.language || "").toLowerCase().startsWith("fr") ? "fr" : "en"));
+langBtn.addEventListener("click", () => setLang(isFr() ? "en" : "fr"));
 show(1);
 }
 </script>
