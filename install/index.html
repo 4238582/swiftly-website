@@ -131,15 +131,25 @@ footer{position:relative;z-index:1;text-align:center;font-size:12px;color:#4f5b7
       <div class="num">1</div>
       <div class="body">
         <h2><span class="en">Add the Chrome extension</span><span class="fr">Ajouter l'extension Chrome</span> <span class="ver" id="ver"></span></h2>
-        <a class="google dl" id="dl" href="swiftly-auto-extension.zip" download>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" fill="none" stroke="#1F47E6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span class="en">Download the extension (.zip)</span><span class="fr">Télécharger l'extension (.zip)</span>
+        <a class="google dl" id="cws" href="https://chromewebstore.google.com/detail/fhbnnpckhlphmbbflkpedmgebepcmedd" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="#1F47E6" stroke-width="2.6" stroke-linecap="round"/></svg>
+          <span class="en">Add to Chrome (Chrome Web Store)</span><span class="fr">Ajouter à Chrome (Chrome Web Store)</span>
         </a>
         <ol>
-          <li><span class="en"><b>Right-click the .zip → Extract All…</b> and extract it to a folder you'll keep, e.g. <code>Documents\Swiftly Auto</code>.</span><span class="fr"><b>Clic droit sur le .zip → Extraire tout…</b> et extrayez-le dans un dossier permanent, p. ex. <code>Documents\Swiftly Auto</code>.</span></li>
-          <li><span class="en">In Chrome, open</span><span class="fr">Dans Chrome, ouvrez</span> <button class="copy" type="button" data-copy="chrome://extensions"><code>chrome://extensions</code> <span class="cp en">copy</span><span class="cp fr">copier</span></button> <span class="en">(paste it in the address bar) and turn on <b>Developer mode</b> (top-right).</span><span class="fr">(collez-le dans la barre d'adresse) et activez le <b>Mode développeur</b> (en haut à droite).</span></li>
-          <li><span class="en">Click <b>Load unpacked</b> and choose that folder. Then click the puzzle piece 🧩 and <b>pin</b> the blue S.</span><span class="fr">Cliquez sur <b>Charger l'extension non empaquetée</b> et choisissez ce dossier. Puis cliquez sur le casse-tête 🧩 et <b>épinglez</b> le S bleu.</span></li>
+          <li><span class="en">On the store page, click <b>Add to Chrome</b> → <b>Add extension</b>.</span><span class="fr">Sur la page du store, cliquez <b>Ajouter à Chrome</b> → <b>Ajouter l'extension</b>.</span></li>
+          <li><span class="en">Click the puzzle piece 🧩 and <b>pin</b> the blue S. Updates install by themselves.</span><span class="fr">Cliquez sur le casse-tête 🧩 et <b>épinglez</b> le S bleu. Les mises à jour s'installent toutes seules.</span></li>
+          <li><span class="en">Already have the old .zip version? Remove it in</span><span class="fr">Vous avez déjà l'ancienne version .zip ? Retirez-la dans</span> <button class="copy" type="button" data-copy="chrome://extensions"><code>chrome://extensions</code> <span class="cp en">copy</span><span class="cp fr">copier</span></button> <span class="en">so you don't have two copies.</span><span class="fr">pour ne pas avoir deux copies.</span></li>
         </ol>
+        <details class="small" style="margin-top:12px">
+          <summary style="cursor:pointer"><span class="en">Can't use the Chrome Web Store? Install from a .zip instead</span><span class="fr">Pas accès au Chrome Web Store ? Installer à partir d'un .zip</span></summary>
+          <a class="alt" id="dl" href="swiftly-auto-extension.zip" download style="margin-top:12px"><span class="en">Download the extension (.zip)</span><span class="fr">Télécharger l'extension (.zip)</span></a>
+          <ol>
+          <li><span class="en"><b>Right-click the .zip → Extract All…</b> and extract it to a folder you'll keep, e.g. <code>Documents\Swiftly Auto</code>.</span><span class="fr"><b>Clic droit sur le .zip → Extraire tout…</b> et extrayez-le dans un dossier permanent, p. ex. <code>Documents\Swiftly Auto</code>.</span></li>
+          <li><span class="en">In Chrome, open <code>chrome://extensions</code> and turn on <b>Developer mode</b> (top-right).</span><span class="fr">Dans Chrome, ouvrez <code>chrome://extensions</code> et activez le <b>Mode développeur</b> (en haut à droite).</span></li>
+          <li><span class="en">Click <b>Load unpacked</b> and choose that folder.</span><span class="fr">Cliquez sur <b>Charger l'extension non empaquetée</b> et choisissez ce dossier.</span></li>
+          <li><span class="en">To update: when the extension shows a blue <b>NEW</b> badge, download the .zip again, extract it into the <b>same folder</b> (Replace all), then click ↻ on Swiftly Auto.</span><span class="fr">Mise à jour : quand l'extension affiche un badge bleu <b>NEW</b>, retéléchargez le .zip, extrayez-le dans le <b>même dossier</b> (Remplacer tout), puis cliquez ↻ sur Swiftly Auto.</span></li>
+          </ol>
+        </details>
       </div>
     </div>
 
@@ -153,7 +163,7 @@ footer{position:relative;z-index:1;text-align:center;font-size:12px;color:#4f5b7
     </div>
 
     <div class="note" id="update"><span class="dot" aria-hidden="true"></span>
-      <span><span class="en"><b>Updating:</b> when a new version is out, the extension shows a blue <b>NEW</b> badge. Download the .zip again, extract it into the <b>same folder</b> (Replace all), then click ↻ on Swiftly Auto in <code>chrome://extensions</code>.</span><span class="fr"><b>Mise à jour :</b> quand une nouvelle version sort, l'extension affiche un badge bleu <b>NEW</b>. Retéléchargez le .zip, extrayez-le dans le <b>même dossier</b> (Remplacer tout), puis cliquez ↻ sur Swiftly Auto dans <code>chrome://extensions</code>.</span></span>
+      <span><span class="en"><b>Updates are automatic</b> with the Chrome Web Store version. Your access is turned on by your dealership's account, so once you're set up, just sign in to the app.</span><span class="fr"><b>Les mises à jour sont automatiques</b> avec la version du Chrome Web Store. Votre accès est activé par le compte de votre concession : une fois configuré, connectez-vous simplement à l'app.</span></span>
     </div>
 
     <p class="fine"><span class="en">Computer managed by your dealership's IT? The <a href="https://4238582.github.io/project-mouse/install/SwiftlyAuto-Installer.exe">one-click installer (.exe)</a> installs it and keeps it updated automatically.</span><span class="fr">Ordinateur géré par le service informatique de la concession ? L'<a href="https://4238582.github.io/project-mouse/install/SwiftlyAuto-Installer.exe">installateur en un clic (.exe)</a> l'installe et le garde à jour automatiquement.</span></p>
